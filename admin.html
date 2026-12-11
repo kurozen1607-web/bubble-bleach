@@ -27,17 +27,18 @@ button,select,input{font:inherit}
 .btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#121214;border-color:transparent;box-shadow:0 10px 30px rgba(255,123,46,.3)}
 .btn.small{padding:7px 12px;font-size:.85rem}
 .btn.full{width:100%;padding:12px;margin-top:6px}
+.btn.active{background:var(--text);color:#111;border-color:transparent}
 .err{color:var(--red);min-height:1.3em;font-size:.88rem;margin-top:8px}
 .ok{color:var(--green);min-height:1.3em;font-size:.88rem;margin-top:8px}
 .hint{color:var(--soft);font-size:.8rem;margin:0 0 12px}
 #app{display:none}
 .rail{position:fixed;left:14px;top:14px;bottom:14px;width:56px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0;z-index:6}
-.rail .dot{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:.9rem;border:1px solid transparent;cursor:pointer;background:none}
-.rail .dot.on{background:rgba(255,255,255,.1);color:var(--text);border-color:var(--edge)}
 .rail .logo{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-hi));margin-bottom:10px}
 .wrapper{margin-left:90px;padding:20px 22px 40px}
 header{position:sticky;top:14px;z-index:5;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 header h1{margin:0;font-size:1.15rem;font-weight:800}
+.hright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hright .meta{margin-right:6px}
 main{max-width:960px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
 .stat{padding:18px}
@@ -63,7 +64,7 @@ main{max-width:960px}
 .set h2{margin:0 0 6px;font-size:1.2rem;font-weight:800}
 .set .field{margin-bottom:14px}
 .set label{display:block;font-size:.8rem;font-weight:600;color:var(--soft);margin-bottom:5px}
-@media(max-width:600px){.wrapper{margin-left:0;padding-top:84px}.rail{display:none}}
+@media(max-width:600px){.wrapper{margin-left:0;padding:84px 14px 40px}.rail{display:none}header{top:10px}}
 </style>
 </head>
 <body>
@@ -97,13 +98,16 @@ main{max-width:960px}
 <div id='app'>
   <aside class='glass rail'>
     <div class='logo'></div>
-    <button class='dot on' id='navOrders' type='button' title='Orders'>▦</button>
-    <button class='dot' id='navSettings' type='button' title='Settings'>⚙</button>
   </aside>
   <div class='wrapper'>
     <header class='glass'>
       <h1>Bubble Bleach Admin</h1>
-      <div><span id='staffName' class='meta' style='margin-right:10px'></span><button class='btn small' id='logout' type='button'>Log out</button></div>
+      <div class='hright'>
+        <button class='btn small active' id='navOrders' type='button'>Orders</button>
+        <button class='btn small' id='navSettings' type='button'>Settings</button>
+        <span id='staffName' class='meta'></span>
+        <button class='btn small' id='logout' type='button'>Log out</button>
+      </div>
     </header>
 
     <main id='ordersView'>
@@ -182,8 +186,8 @@ main{max-width:960px}
   function showView(name) {
     $('ordersView').hidden = name !== 'orders';
     $('settingsView').hidden = name !== 'settings';
-    $('navOrders').classList.toggle('on', name === 'orders');
-    $('navSettings').classList.toggle('on', name === 'settings');
+    $('navOrders').classList.toggle('active', name === 'orders');
+    $('navSettings').classList.toggle('active', name === 'settings');
   }
   async function fetchOrders() {
     orders = await rpc('admin_list_orders', { p_identifier: staff.identifier, p_password: staff.password });
