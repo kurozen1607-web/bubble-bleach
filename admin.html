@@ -24,7 +24,9 @@ button,select,input{font:inherit}
 .lcard input:focus,.set input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,128,255,.25)}
 .btn{background:rgba(40,110,230,.14);color:var(--text);border:1px solid var(--edge);border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer}
 .btn:hover{background:rgba(40,110,230,.24)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#fff;border-color:transparent;box-shadow:0 10px 30px rgba(47,128,255,.4)}
+.btn.danger{color:var(--red);border-color:rgba(255,143,154,.4)}
 .btn.small{padding:7px 12px;font-size:.85rem}
 .btn.full{width:100%;padding:12px;margin-top:6px}
 .btn.active{background:var(--text);color:#05070d;border-color:transparent}
@@ -40,7 +42,7 @@ header h1{margin:0;font-size:1.15rem;font-weight:800}
 .hright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hright .meta{margin-right:6px}
 main{max-width:960px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
 .stat{padding:18px}
 .stat .l{font-size:.78rem;color:var(--soft);font-weight:600}
 .stat .v{font-size:1.5rem;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -54,12 +56,14 @@ main{max-width:960px}
 .meta{color:var(--soft);font-size:.87rem;margin-top:2px}
 .meta a{color:var(--accent-hi);font-weight:600}
 .total{font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:6px}
-.chip.paid{background:rgba(126,224,168,.14);color:var(--green);border:1px solid rgba(126,224,168,.35)}
-.chip.unpaid{background:rgba(255,143,154,.12);color:var(--red);border:1px solid rgba(255,143,154,.35)}
+.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:6px;margin-right:4px}
+.chip.ok2,.chip.paid,.chip.Approved{background:rgba(126,224,168,.14);color:var(--green);border:1px solid rgba(126,224,168,.35)}
+.chip.pending{background:rgba(255,210,122,.12);color:var(--amber);border:1px solid rgba(255,210,122,.35)}
+.chip.unpaid,.chip.Rejected{background:rgba(255,143,154,.12);color:var(--red);border:1px solid rgba(255,143,154,.35)}
 .row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .row select{background:rgba(10,30,70,.35);color:var(--text);border:1px solid rgba(80,150,255,.25);border-radius:12px;padding:7px 10px;flex:1;min-width:160px}
 .row select option{color:#05070d}
+.row select:disabled{opacity:.5}
 .empty{text-align:center;color:var(--soft);padding:36px 0}
 .set{padding:24px;max-width:520px}
 .set h2{margin:0 0 6px;font-size:1.2rem;font-weight:800}
@@ -114,10 +118,10 @@ main{max-width:960px}
 
     <main id='ordersView'>
       <div class='stats'>
-        <div class='stat glass'><div class='l'>Orders today</div><div class='v' id='sToday'>0</div></div>
+        <div class='stat glass'><div class='l'>Pending approval</div><div class='v warn' id='sPending'>0</div></div>
         <div class='stat glass'><div class='l'>In progress</div><div class='v' id='sActive'>0</div></div>
-        <div class='stat glass'><div class='l'>Unpaid balance</div><div class='v warn' id='sUnpaid'>₱0</div></div>
-        <div class='stat glass'><div class='l'>Paid today</div><div class='v' id='sPaid'>₱0</div></div>
+        <div class='stat glass'><div class='l'>Unpaid balance</div><div class='v' id='sUnpaid'>₱0</div></div>
+        <div class='stat glass'><div class='l'>Collected today</div><div class='v' id='sPaid'>₱0</div></div>
       </div>
       <div class='tabs' id='tabs'></div>
       <div id='list'></div>
@@ -152,7 +156,7 @@ main{max-width:960px}
   var SB_URL = 'https://ccvtabzggkosziprivvg.supabase.co';
   var SB_KEY = 'sb_publishable_j05Pg66QscRSuoYdZvdVLw_flFkoLLV';
   var STATUSES = ['Received', 'Washing', 'Drying', 'Ready', 'Picked up'];
-  var FILTERS = ['All', 'Active', 'Unpaid', 'Waiting receipt check'].concat(STATUSES);
+  var FILTERS = ['All', 'Pending approval', 'Approved', 'Rejected', 'Active', 'Unpaid'];
   var staff = null;
   var orders = [];
   var resets = [];
@@ -166,6 +170,7 @@ main{max-width:960px}
     });
   }
   function peso(n) { return '₱' + Number(n || 0).toLocaleString('en-PH', { maximumFractionDigits: 2 }); }
+  function lbl(s) { return s === 'Picked up' ? 'Done' : s; }
   function isToday(iso) {
     var d = new Date(iso), n = new Date();
     return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
@@ -334,14 +339,14 @@ main{max-width:960px}
   };
 
   function renderStats() {
-    var today = orders.filter(function (o) { return isToday(o.created_at); }).length;
-    var active = orders.filter(function (o) { return o.status !== 'Picked up'; }).length;
-    var unpaid = orders.filter(function (o) { return !o.paid; }).reduce(function (s, o) { return s + Number(o.total); }, 0);
-    var paidToday = orders.filter(function (o) { return o.paid && isToday(o.created_at); }).reduce(function (s, o) { return s + Number(o.total); }, 0);
-    $('sToday').textContent = today;
+    var pending = orders.filter(function (o) { return o.approval_status === 'Pending' && !!o.receipt_url; }).length;
+    var active = orders.filter(function (o) { return o.approval_status === 'Approved' && o.status !== 'Picked up'; }).length;
+    var unpaid = orders.filter(function (o) { return o.approval_status !== 'Approved' && o.approval_status !== 'Rejected'; }).reduce(function (s, o) { return s + Number(o.total); }, 0);
+    var collected = orders.filter(function (o) { return o.paid && isToday(o.created_at); }).reduce(function (s, o) { return s + Number(o.total); }, 0);
+    $('sPending').textContent = pending;
     $('sActive').textContent = active;
     $('sUnpaid').textContent = peso(unpaid);
-    $('sPaid').textContent = peso(paidToday);
+    $('sPaid').textContent = peso(collected);
   }
 
   function renderTabs() {
@@ -352,10 +357,11 @@ main{max-width:960px}
 
   function visible() {
     return orders.filter(function (o) {
-      if (filter === 'Active') return o.status !== 'Picked up';
-      if (filter === 'Unpaid') return !o.paid;
-      if (filter === 'Waiting receipt check') return !o.paid && !!o.receipt_url;
-      if (filter !== 'All') return o.status === filter;
+      if (filter === 'Pending approval') return o.approval_status === 'Pending';
+      if (filter === 'Approved') return o.approval_status === 'Approved';
+      if (filter === 'Rejected') return o.approval_status === 'Rejected';
+      if (filter === 'Active') return o.approval_status === 'Approved' && o.status !== 'Picked up';
+      if (filter === 'Unpaid') return !o.paid && o.approval_status !== 'Rejected';
       return true;
     });
   }
@@ -364,12 +370,25 @@ main{max-width:960px}
     var list = visible();
     if (!list.length) { $('list').innerHTML = `<p class='empty'>No orders here.</p>`; return; }
     $('list').innerHTML = list.map(function (o) {
+      var approved = o.approval_status === 'Approved';
+      var rejected = o.approval_status === 'Rejected';
       var opts = STATUSES.map(function (s) {
-        return `<option${s === o.status ? ' selected' : ''}>${s}</option>`;
+        return `<option value='${s}'${s === o.status ? ' selected' : ''}>${lbl(s)}</option>`;
       }).join('');
       var when = new Date(o.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       var contact = [o.phone, o.email].filter(Boolean).map(esc).join(' · ');
       var receipt = o.receipt_url ? `<div class='meta'><a href='${esc(o.receipt_url)}' target='_blank' rel='noopener'>View GCash receipt</a></div>` : `<div class='meta'>No receipt uploaded</div>`;
+      var approvalChip = approved ? `<span class='chip Approved'>Approved</span>`
+        : rejected ? `<span class='chip Rejected'>Rejected</span>`
+        : `<span class='chip pending'>Pending approval</span>`;
+      var actions = o.approval_status === 'Pending'
+        ? `<button class='btn small sun' data-approve='${o.id}'>Approve</button>
+           <button class='btn small danger' data-reject='${o.id}'>Reject</button>`
+        : approved
+          ? `<select data-status='${o.id}'>${opts}</select>
+             <button class='btn small' data-paid='${o.id}'>${o.paid ? 'Mark unpaid' : 'Mark paid'}</button>
+             <button class='btn small danger' data-reject='${o.id}'>Reject</button>`
+          : `<button class='btn small' data-approve='${o.id}'>Approve instead</button>`;
       return `<article class='order glass'>
         <div class='ot'>
           <div>
@@ -378,14 +397,12 @@ main{max-width:960px}
             <div class='meta'>${esc(o.service)} x ${o.loads}${Number(o.extra) ? ' + ' + peso(o.extra) + ' extra' : ''} · ${when}</div>
             ${receipt}
             ${o.notes ? `<div class='meta'>Note: ${esc(o.notes)}</div>` : ''}
-            <span class='chip ${o.paid ? 'paid' : 'unpaid'}'>${o.paid ? 'Paid' : 'Unpaid'}</span>
+            ${approvalChip}
+            ${approved ? `<span class='chip ${o.paid ? 'paid' : 'unpaid'}'>${o.paid ? 'Paid' : 'Unpaid'}</span>` : ''}
           </div>
           <div class='total'>${peso(o.total)}</div>
         </div>
-        <div class='row'>
-          <select data-status='${o.id}'>${opts}</select>
-          <button class='btn small ${o.paid ? '' : 'sun'}' data-paid='${o.id}'>${o.paid ? 'Mark unpaid' : 'Mark paid'}</button>
-        </div>
+        <div class='row'>${actions}</div>
       </article>`;
     }).join('');
   }
@@ -403,6 +420,11 @@ main{max-width:960px}
     render();
   });
 
+  async function setApproval(id, value) {
+    await rpc('admin_set_approval', { p_identifier: staff.identifier, p_password: staff.password, p_id: id, p_approval: value });
+    await fetchOrders();
+  }
+
   $('list').addEventListener('change', async function (ev) {
     var sel = ev.target.closest('select[data-status]');
     if (!sel) return;
@@ -415,13 +437,22 @@ main{max-width:960px}
   });
 
   $('list').addEventListener('click', async function (ev) {
-    var b = ev.target.closest('button[data-paid]');
-    if (!b) return;
-    var o = orders.filter(function (x) { return x.id === b.getAttribute('data-paid'); })[0];
-    if (!o) return;
+    var ap = ev.target.closest('button[data-approve]');
+    var rj = ev.target.closest('button[data-reject]');
+    var pd = ev.target.closest('button[data-paid]');
     try {
-      await rpc('admin_update_order', { p_identifier: staff.identifier, p_password: staff.password, p_id: o.id, p_status: o.status, p_paid: !o.paid });
-      await fetchOrders();
+      if (ap) {
+        if (!confirm('Approve this order? The customer will see it as approved and paid.')) return;
+        await setApproval(ap.getAttribute('data-approve'), 'Approved');
+      } else if (rj) {
+        if (!confirm('Reject this order? The customer will see it as rejected.')) return;
+        await setApproval(rj.getAttribute('data-reject'), 'Rejected');
+      } else if (pd) {
+        var o = orders.filter(function (x) { return x.id === pd.getAttribute('data-paid'); })[0];
+        if (!o) return;
+        await rpc('admin_update_order', { p_identifier: staff.identifier, p_password: staff.password, p_id: o.id, p_status: o.status, p_paid: !o.paid });
+        await fetchOrders();
+      }
     } catch (e) { alert('Could not update. Please try again.'); }
   });
 

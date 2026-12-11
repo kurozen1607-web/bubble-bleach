@@ -85,9 +85,9 @@ select option{color:#05070d}
 .step{font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(10,30,70,.35);border:1px solid var(--edge);color:var(--soft)}
 .step.done{background:var(--accent);color:#fff;border-color:transparent}
 .chip{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:8px}
-.chip.paid{background:rgba(126,224,168,.14);color:var(--green);border:1px solid rgba(126,224,168,.35)}
+.chip.paid,.chip.approved{background:rgba(126,224,168,.14);color:var(--green);border:1px solid rgba(126,224,168,.35)}
 .chip.waiting{background:rgba(255,210,122,.12);color:var(--amber);border:1px solid rgba(255,210,122,.35)}
-.chip.unpaid{background:rgba(255,143,154,.12);color:var(--red);border:1px solid rgba(255,143,154,.35)}
+.chip.unpaid,.chip.rejected{background:rgba(255,143,154,.12);color:var(--red);border:1px solid rgba(255,143,154,.35)}
 .empty{color:var(--soft);text-align:center;padding:18px 0}
 footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
 .guest-hero{text-align:center;padding:56px 0 8px}
@@ -282,7 +282,6 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     receipt_required: 'Please upload your GCash receipt before placing the order.'
   };
   var session = null;
-  var step = 1;
   try { session = JSON.parse(sessionStorage.getItem('bb-session') || 'null'); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -292,6 +291,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     });
   }
   function peso(n) { return '₱' + Number(n || 0).toLocaleString('en-PH', { maximumFractionDigits: 2 }); }
+  function stepLabel(s) { return s === 'Picked up' ? 'Done' : s; }
   function friendly(e) {
     var m = (e && e.message) || '';
     for (var k in MSG) { if (m.indexOf(k) !== -1) return MSG[k]; }
@@ -349,7 +349,6 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   }
 
   function goStep(n) {
-    step = n;
     $('step1').hidden = n !== 1;
     $('step2').hidden = n !== 2;
     $('step3').hidden = n !== 3;
@@ -370,7 +369,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   $('logout').onclick = function () { clearSession(); showScreen(); };
 
   $('qrImg').addEventListener('error', function () {
-    this.hidden = true;
+    this.style.display = 'none';
     $('qrFallback').hidden = false;
   });
 
@@ -448,7 +447,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         p_notes: $('oNotes').value.trim(),
         p_receipt_url: url
       });
-      $('oOk').textContent = 'Order sent with your receipt. Staff will confirm your payment.';
+      $('oOk').textContent = 'Order sent with your receipt. Staff will review and confirm your payment.';
       $('oAddress').value = '';
       $('oNotes').value = '';
       $('oLoads').value = '1';
@@ -466,6 +465,13 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     }
   });
 
+  function orderChip(o) {
+    if (o.approval_status === 'Rejected') return `<span class='chip rejected'>Rejected. Please contact the shop.</span>`;
+    if (o.approval_status === 'Approved') return `<span class='chip approved'>${o.status === 'Picked up' ? 'Done' : 'Approved'}</span>`;
+    if (o.receipt_url) return `<span class='chip waiting'>Waiting for approval</span>`;
+    return `<span class='chip unpaid'>Unpaid</span>`;
+  }
+
   async function loadOrders() {
     var box = $('myOrders');
     box.innerHTML = `<p class='empty'>Loading...</p>`;
@@ -478,18 +484,15 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
       box.innerHTML = rows.map(function (o) {
         var idx = STEPS.indexOf(o.status);
         var steps = STEPS.map(function (s, i) {
-          return `<span class='step${i <= idx ? ' done' : ''}'>${s}</span>`;
+          return `<span class='step${i <= idx && o.approval_status === 'Approved' ? ' done' : ''}'>${stepLabel(s)}</span>`;
         }).join('');
         var date = new Date(o.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
-        var chip = o.paid ? `<span class='chip paid'>Paid</span>`
-          : o.receipt_url ? `<span class='chip waiting'>Waiting for confirmation</span>`
-          : `<span class='chip unpaid'>Unpaid</span>`;
         return `<div class='order'>
           <div class='ot'>
             <div>
               <b>${esc(o.service)} x ${o.loads}</b>
               <div class='muted'>${date}${o.pickup_address ? ' · ' + esc(o.pickup_address) : ''}</div>
-              ${chip}
+              ${orderChip(o)}
             </div>
             <div class='amt'>${peso(o.total)}</div>
           </div>
