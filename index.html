@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Bubble Bleach | Pricing and Orders</title>
+<style>
+:root{--aqua:#0fb5b0;--aqua-deep:#07706e;--navy:#0b2a3a;--sun:#ffb703;--mist:#eefaf9;--card:#fff;--ink:#0b2a3a;--soft:#55707a;--line:#d6ebea;--red:#c0392b;--green:#137a4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.hero{background:linear-gradient(160deg,var(--aqua),var(--aqua-deep) 60%,var(--navy));color:#fff;padding:64px 0 84px;text-align:center}
+.hero h1{font-size:clamp(2.2rem,6vw,3.2rem);margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0 auto;max-width:520px;opacity:.92}
+.hero a.cta{display:inline-block;margin-top:24px;background:var(--sun);color:var(--navy);text-decoration:none;font-weight:700;padding:14px 28px;border-radius:999px}
+section{padding:56px 0 0}
+h2{font-size:2rem;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.2rem;margin:0 0 14px}
+.head{text-align:center;margin-bottom:28px}
+.lead{color:var(--soft);margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border-radius:20px;padding:26px 24px;box-shadow:0 6px 24px rgba(11,42,58,.07);border-top:6px solid var(--aqua);display:flex;flex-direction:column}
+.card.sun{border-top-color:var(--sun)}
+.card.navy{border-top-color:var(--navy)}
+.card h3{margin:0 0 4px}
+.card .d{color:var(--soft);font-size:.92rem;margin:0 0 14px}
+.price{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;margin:0}
+.price span{font-size:1.4rem;color:var(--aqua-deep);vertical-align:top;margin-right:2px}
+.unit{color:var(--soft);font-size:.9rem;margin:4px 0 14px}
+.card ul{list-style:none;margin:auto 0 0;padding:0}
+.card li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
+.card li:first-child{border-top:0}
+.tbl{background:var(--card);border-radius:20px;box-shadow:0 6px 24px rgba(11,42,58,.07);overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:15px 20px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--navy);color:#fff;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n{font-weight:800;color:var(--aqua-deep);font-size:1.05rem}
+tr:last-child td{border-bottom:0}
+.panel{background:var(--card);border-radius:24px;padding:28px;box-shadow:0 6px 24px rgba(11,42,58,.07)}
+.tabs{display:flex;gap:6px;background:var(--mist);border-radius:999px;padding:4px;margin-bottom:22px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:999px;font:inherit;font-weight:600;color:var(--soft);cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.grid .full{grid-column:1/-1}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--soft);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--mist);border:2px solid transparent;border-radius:12px;padding:12px 14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--aqua)}
+.btn{width:100%;font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:14px;padding:14px;cursor:pointer;margin-top:18px}
+.btn.sun{background:var(--sun);color:var(--navy)}
+.btn:disabled{opacity:.6}
+.err{color:var(--red);min-height:1.3em;font-size:.9rem;margin-top:10px}
+.ok{color:var(--green);min-height:1.3em;font-size:.9rem;margin-top:10px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.hdr button{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;color:var(--soft);cursor:pointer}
+.order{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.ot{display:flex;justify-content:space-between;gap:12px}
+.ot b{font-size:1.02rem}
+.muted{color:var(--soft);font-size:.9rem}
+.amt{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.step{font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--mist);color:var(--soft)}
+.step.done{background:var(--aqua);color:#fff}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:8px}
+.chip.paid{background:#e3f6ee;color:var(--green)}
+.chip.unpaid{background:#fdecea;color:var(--red)}
+.empty{color:var(--soft);text-align:center;padding:18px 0}
+footer{text-align:center;color:var(--soft);font-size:.88rem;padding:48px 20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.hero{padding:52px 0 76px}}
+</style>
+</head>
+<body>
+
+<header class='hero'>
+  <div class='wrap'>
+    <h1>Bubble Bleach</h1>
+    <p>Clean, fresh, and neatly folded. Check our prices, place an order, and track your laundry.</p>
+    <a class='cta' href='#account'>Order now</a>
+  </div>
+</header>
+
+<main class='wrap'>
+  <section>
+    <div class='head'><h2>Our prices</h2><p class='lead'>Price per load. Detergent and softener can be added to any set.</p></div>
+    <div class='cards'>
+      <article class='card sun'>
+        <h3>Full Service</h3>
+        <p class='d'>Washed, dried, folded, with Ariel, Downy, and plastic.</p>
+        <p class='price'><span>₱</span>190</p>
+        <p class='unit'>per load</p>
+        <ul><li>Wash</li><li>Dry</li><li>Fold</li><li>Ariel + Downy</li><li>Plastic</li></ul>
+      </article>
+      <article class='card'>
+        <h3>Regular</h3>
+        <p class='d'>Washed and dried. Fold it at home.</p>
+        <p class='price'><span>₱</span>139</p>
+        <p class='unit'>per load</p>
+        <ul><li>Wash</li><li>Dry</li></ul>
+      </article>
+      <article class='card navy'>
+        <h3>Set C</h3>
+        <p class='d'>Set A or B, plus extra detergent and softener.</p>
+        <p class='price'><span>₱</span>216</p>
+        <p class='unit'>per load</p>
+        <ul><li>Set A or B</li><li>2 x Ariel / Tide</li><li>2 x Surf / Downy</li></ul>
+      </article>
+    </div>
+    <div class='tbl'>
+      <table>
+        <thead><tr><th>Set</th><th>Includes</th><th class='n'>Price</th></tr></thead>
+        <tbody>
+          <tr><td><b>Set A</b></td><td>Wash ₱65, Dry ₱70, Fold ₱25, Plastic ₱4</td><td class='n'>₱164</td></tr>
+          <tr><td><b>Set B</b></td><td>Wash, Dry, Fold</td><td class='n'>₱190</td></tr>
+          <tr><td><b>Set C</b></td><td>Set A or B, plus 2 x Ariel/Tide and 2 x Surf/Downy</td><td class='n'>₱216</td></tr>
+          <tr><td><b>Add-on</b></td><td>Ariel / Tide, per piece</td><td class='n'>₱18</td></tr>
+          <tr><td><b>Add-on</b></td><td>Surf / Downy, per piece</td><td class='n'>₱8</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id='account'>
+    <div class='head'><h2>Your account</h2><p class='lead'>Sign up with your phone number and a PIN to order and track your laundry.</p></div>
+
+    <div class='panel' id='authPanel'>
+      <div class='tabs'>
+        <button id='tabLogin' class='on' type='button'>Log in</button>
+        <button id='tabSignup' type='button'>Sign up</button>
+      </div>
+      <form id='loginForm' novalidate>
+        <div class='grid'>
+          <div class='full'><label for='lPhone'>Phone number</label><input id='lPhone' inputmode='tel' autocomplete='tel' placeholder='09xx xxx xxxx'></div>
+          <div class='full'><label for='lPin'>PIN</label><input id='lPin' type='password' inputmode='numeric' autocomplete='current-password' placeholder='4 to 6 digits'></div>
+        </div>
+        <button class='btn' type='submit'>Log in</button>
+        <div class='err' id='lErr'></div>
+      </form>
+      <form id='signupForm' novalidate hidden>
+        <div class='grid'>
+          <div class='full'><label for='sName'>Full name</label><input id='sName' autocomplete='name'></div>
+          <div><label for='sPhone'>Phone number</label><input id='sPhone' inputmode='tel' autocomplete='tel'></div>
+          <div><label for='sPin'>Create a PIN</label><input id='sPin' type='password' inputmode='numeric' placeholder='4 to 6 digits'></div>
+        </div>
+        <button class='btn' type='submit'>Create account</button>
+        <div class='err' id='sErr'></div>
+      </form>
+    </div>
+
+    <div class='panel' id='dashPanel' hidden>
+      <div class='hdr'>
+        <div><b id='who'></b><div class='muted'>Phone: <span id='whoPhone'></span></div></div>
+        <button id='logout' type='button'>Log out</button>
+      </div>
+      <h3>Place a new order</h3>
+      <form id='orderForm' novalidate>
+        <div class='grid'>
+          <div><label for='oService'>Service</label>
+            <select id='oService'><option>Full Service</option><option>Regular</option><option>Set A</option><option>Set B</option><option>Set C</option></select></div>
+          <div><label for='oLoads'>Number of loads</label><input id='oLoads' type='number' min='1' step='1' value='1'></div>
+          <div class='full'><label for='oAddress'>Pickup address</label><input id='oAddress' autocomplete='street-address' placeholder='House no., street, barangay'></div>
+          <div class='full'><label for='oNotes'>Notes</label><textarea id='oNotes' rows='2' placeholder='e.g. Please separate the white clothes'></textarea></div>
+        </div>
+        <button class='btn sun' type='submit'>Send order</button>
+        <div class='err' id='oErr'></div>
+        <div class='ok' id='oOk'></div>
+      </form>
+      <h3 style='margin-top:28px'>My orders</h3>
+      <div id='myOrders'></div>
+    </div>
+  </section>
+</main>
+
+<footer>Bubble Bleach. Thank you for trusting us.</footer>
+
+<script>
+(function () {
+  var SB_URL = 'https://ccvtabzggkosziprivvg.supabase.co';
+  var SB_KEY = 'sb_publishable_j05Pg66QscRSuoYdZvdVLw_flFkoLLV';
+  var STEPS = ['Received', 'Washing', 'Drying', 'Ready', 'Picked up'];
+  var MSG = {
+    invalid_login: 'Wrong phone number or PIN.',
+    phone_taken: 'This phone number already has an account. Please log in.',
+    invalid_phone: 'Enter a valid phone number (10 to 11 digits).',
+    invalid_pin: 'PIN must be 4 to 6 digits.',
+    name_required: 'Please enter your name.'
+  };
+  var session = null;
+  try { session = JSON.parse(sessionStorage.getItem('bb-session') || 'null'); } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function digits(s) { return String(s || '').replace(/[^0-9]/g, ''); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function peso(n) { return '₱' + Number(n || 0).toLocaleString('en-PH', { maximumFractionDigits: 2 }); }
+  function friendly(e) {
+    var m = (e && e.message) || '';
+    for (var k in MSG) { if (m.indexOf(k) !== -1) return MSG[k]; }
+    return 'Something went wrong. Please try again.';
+  }
+  async function rpc(fn, args) {
+    var r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args)
+    });
+    var t = await r.text();
+    var d = t ? JSON.parse(t) : null;
+    if (!r.ok) throw new Error((d && (d.message || d.hint)) || 'error');
+    return d;
+  }
+  function saveSession(name, phone, pin) {
+    session = { name: name, phone: phone, pin: pin };
+    try { sessionStorage.setItem('bb-session', JSON.stringify(session)); } catch (e) {}
+  }
+  function clearSession() {
+    session = null;
+    try { sessionStorage.removeItem('bb-session'); } catch (e) {}
+  }
+  function showTab(login) {
+    $('loginForm').hidden = !login;
+    $('signupForm').hidden = login;
+    $('tabLogin').classList.toggle('on', login);
+    $('tabSignup').classList.toggle('on', !login);
+  }
+  function showDash() {
+    var on = !!session;
+    $('authPanel').hidden = on;
+    $('dashPanel').hidden = !on;
+    if (on) {
+      $('who').textContent = session.name;
+      $('whoPhone').textContent = session.phone;
+      loadOrders();
+    }
+  }
+
+  $('tabLogin').onclick = function () { showTab(true); };
+  $('tabSignup').onclick = function () { showTab(false); };
+  $('logout').onclick = function () { clearSession(); showDash(); };
+
+  $('loginForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('lErr').textContent = '';
+    var phone = digits($('lPhone').value), pin = $('lPin').value.trim();
+    if (!phone || !pin) { $('lErr').textContent = 'Enter your phone number and PIN.'; return; }
+    try {
+      var rows = await rpc('login_customer', { p_phone: phone, p_pin: pin });
+      saveSession(rows[0].name, phone, pin);
+      showDash();
+    } catch (e) { $('lErr').textContent = friendly(e); }
+  });
+
+  $('signupForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('sErr').textContent = '';
+    var name = $('sName').value.trim(), phone = digits($('sPhone').value), pin = $('sPin').value.trim();
+    try {
+      await rpc('register_customer', { p_name: name, p_phone: phone, p_pin: pin });
+      var rows = await rpc('login_customer', { p_phone: phone, p_pin: pin });
+      saveSession(rows[0].name, phone, pin);
+      showDash();
+    } catch (e) { $('sErr').textContent = friendly(e); }
+  });
+
+  $('orderForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('oErr').textContent = '';
+    $('oOk').textContent = '';
+    var address = $('oAddress').value.trim();
+    if (!address) { $('oErr').textContent = 'Please enter your pickup address.'; return; }
+    try {
+      await rpc('place_order', {
+        p_phone: session.phone,
+        p_pin: session.pin,
+        p_service: $('oService').value,
+        p_loads: parseInt($('oLoads').value, 10) || 1,
+        p_extra: 0,
+        p_address: address,
+        p_notes: $('oNotes').value.trim()
+      });
+      $('oOk').textContent = 'Order received! Track its status below.';
+      $('oAddress').value = '';
+      $('oNotes').value = '';
+      $('oLoads').value = '1';
+      loadOrders();
+    } catch (e) {
+      $('oErr').textContent = friendly(e);
+      if ((e.message || '').indexOf('invalid_login') !== -1) { clearSession(); showDash(); }
+    }
+  });
+
+  async function loadOrders() {
+    var box = $('myOrders');
+    box.innerHTML = `<p class='empty'>Loading...</p>`;
+    try {
+      var rows = await rpc('my_orders', { p_phone: session.phone, p_pin: session.pin });
+      if (!rows.length) {
+        box.innerHTML = `<p class='empty'>No orders yet. Place your first order above.</p>`;
+        return;
+      }
+      box.innerHTML = rows.map(function (o) {
+        var idx = STEPS.indexOf(o.status);
+        var steps = STEPS.map(function (s, i) {
+          return `<span class='step${i <= idx ? ' done' : ''}'>${s}</span>`;
+        }).join('');
+        var date = new Date(o.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+        return `<div class='order'>
+          <div class='ot'>
+            <div>
+              <b>${esc(o.service)} x ${o.loads}</b>
+              <div class='muted'>${date}${o.pickup_address ? ' · ' + esc(o.pickup_address) : ''}</div>
+              <span class='chip ${o.paid ? 'paid' : 'unpaid'}'>${o.paid ? 'Paid' : 'Unpaid'}</span>
+            </div>
+            <div class='amt'>${peso(o.total)}</div>
+          </div>
+          <div class='steps'>${steps}</div>
+        </div>`;
+      }).join('');
+    } catch (e) {
+      box.innerHTML = `<p class='empty'>${esc(friendly(e))}</p>`;
+    }
+  }
+
+  showDash();
+})();
+</script>
+</body>
+</html>

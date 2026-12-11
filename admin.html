@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Bubble Bleach | Admin</title>
+<style>
+:root{--aqua:#0fb5b0;--aqua-deep:#07706e;--navy:#0b2a3a;--sun:#ffb703;--mist:#eefaf9;--card:#fff;--ink:#0b2a3a;--soft:#55707a;--line:#d6ebea;--red:#c0392b;--green:#137a4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45}
+button,select,input{font:inherit}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,var(--aqua),var(--aqua-deep) 60%,var(--navy))}
+.lcard{background:#fff;border-radius:20px;padding:32px 26px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.lcard h1{margin:0 0 4px;font-size:1.5rem}
+.lcard p{margin:0 0 18px;color:var(--soft)}
+.lcard input{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer}
+.btn.sun{background:var(--sun);color:var(--navy)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.small{padding:7px 12px;font-size:.85rem}
+.err{color:var(--red);min-height:1.3em;font-size:.88rem;margin-top:10px}
+#app{display:none}
+header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{margin:0;font-size:1.15rem}
+header .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+main{max-width:920px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat .l{font-size:.8rem;color:var(--soft);font-weight:600}
+.stat .v{font-size:1.45rem;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .v.warn{color:var(--red)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{background:#fff;border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:600;cursor:pointer}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.order{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.ot{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.nm{font-weight:700;font-size:1.05rem}
+.meta{color:var(--soft);font-size:.88rem;margin-top:2px}
+.total{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:6px}
+.chip.paid{background:#e3f6ee;color:var(--green)}
+.chip.unpaid{background:#fdecea;color:var(--red)}
+.row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.row select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;flex:1;min-width:160px}
+.empty{text-align:center;color:var(--soft);padding:36px 0}
+</style>
+</head>
+<body>
+
+<div class='login' id='login'>
+  <form class='lcard' id='loginForm' novalidate>
+    <h1>Bubble Bleach Admin</h1>
+    <p>Enter the staff passcode.</p>
+    <input id='pass' type='password' inputmode='numeric' autocomplete='current-password' placeholder='Passcode'>
+    <div style='margin-top:14px'><button class='btn sun' type='submit' style='width:100%;padding:12px'>Log in</button></div>
+    <div class='err' id='loginErr'></div>
+  </form>
+</div>
+
+<div id='app'>
+  <header>
+    <h1>Bubble Bleach Admin</h1>
+    <button class='btn ghost small' id='logout' type='button'>Log out</button>
+  </header>
+  <main>
+    <div class='stats'>
+      <div class='stat'><div class='l'>Orders today</div><div class='v' id='sToday'>0</div></div>
+      <div class='stat'><div class='l'>In progress</div><div class='v' id='sActive'>0</div></div>
+      <div class='stat'><div class='l'>Unpaid balance</div><div class='v warn' id='sUnpaid'>₱0</div></div>
+      <div class='stat'><div class='l'>Paid today</div><div class='v' id='sPaid'>₱0</div></div>
+    </div>
+    <div class='tabs' id='tabs'></div>
+    <div id='list'></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var SB_URL = 'https://ccvtabzggkosziprivvg.supabase.co';
+  var SB_KEY = 'sb_publishable_j05Pg66QscRSuoYdZvdVLw_flFkoLLV';
+  var STATUSES = ['Received', 'Washing', 'Drying', 'Ready', 'Picked up'];
+  var FILTERS = ['All', 'Active', 'Unpaid'].concat(STATUSES);
+  var pass = null;
+  var orders = [];
+  var filter = 'All';
+  try { pass = sessionStorage.getItem('bb-admin'); } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function peso(n) { return '₱' + Number(n || 0).toLocaleString('en-PH', { maximumFractionDigits: 2 }); }
+  function isToday(iso) {
+    var d = new Date(iso), n = new Date();
+    return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  }
+  async function rpc(fn, args) {
+    var r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args)
+    });
+    var t = await r.text();
+    var d = t ? JSON.parse(t) : null;
+    if (!r.ok) throw new Error((d && (d.message || d.hint)) || 'error');
+    return d;
+  }
+  function showApp(on) {
+    $('login').style.display = on ? 'none' : 'flex';
+    $('app').style.display = on ? 'block' : 'none';
+  }
+  async function fetchOrders() {
+    orders = await rpc('admin_list_orders', { p_passcode: pass });
+    render();
+  }
+
+  $('loginForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('loginErr').textContent = '';
+    var p = $('pass').value.trim();
+    if (!p) return;
+    pass = p;
+    try {
+      await fetchOrders();
+      try { sessionStorage.setItem('bb-admin', pass); } catch (e) {}
+      showApp(true);
+    } catch (e) {
+      pass = null;
+      $('loginErr').textContent = 'Wrong passcode.';
+    }
+  });
+
+  $('logout').onclick = function () {
+    pass = null;
+    try { sessionStorage.removeItem('bb-admin'); } catch (e) {}
+    showApp(false);
+  };
+
+  function renderStats() {
+    var today = orders.filter(function (o) { return isToday(o.created_at); }).length;
+    var active = orders.filter(function (o) { return o.status !== 'Picked up'; }).length;
+    var unpaid = orders.filter(function (o) { return !o.paid; }).reduce(function (s, o) { return s + Number(o.total); }, 0);
+    var paidToday = orders.filter(function (o) { return o.paid && isToday(o.created_at); }).reduce(function (s, o) { return s + Number(o.total); }, 0);
+    $('sToday').textContent = today;
+    $('sActive').textContent = active;
+    $('sUnpaid').textContent = peso(unpaid);
+    $('sPaid').textContent = peso(paidToday);
+  }
+
+  function renderTabs() {
+    $('tabs').innerHTML = FILTERS.map(function (f) {
+      return `<button class='tab${f === filter ? ' on' : ''}' data-f='${esc(f)}'>${esc(f)}</button>`;
+    }).join('');
+  }
+
+  function visible() {
+    return orders.filter(function (o) {
+      if (filter === 'Active') return o.status !== 'Picked up';
+      if (filter === 'Unpaid') return !o.paid;
+      if (filter !== 'All') return o.status === filter;
+      return true;
+    });
+  }
+
+  function renderList() {
+    var list = visible();
+    if (!list.length) { $('list').innerHTML = `<p class='empty'>No orders here.</p>`; return; }
+    $('list').innerHTML = list.map(function (o) {
+      var opts = STATUSES.map(function (s) {
+        return `<option${s === o.status ? ' selected' : ''}>${s}</option>`;
+      }).join('');
+      var when = new Date(o.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      return `<article class='order'>
+        <div class='ot'>
+          <div>
+            <div class='nm'>${esc(o.customer_name)}</div>
+            <div class='meta'>${esc(o.phone)}${o.address ? ' · ' + esc(o.address) : ''}</div>
+            <div class='meta'>${esc(o.service)} x ${o.loads}${Number(o.extra) ? ' + ' + peso(o.extra) + ' extra' : ''} · ${when}</div>
+            ${o.notes ? `<div class='meta'>Note: ${esc(o.notes)}</div>` : ''}
+            <span class='chip ${o.paid ? 'paid' : 'unpaid'}'>${o.paid ? 'Paid' : 'Unpaid'}</span>
+          </div>
+          <div class='total'>${peso(o.total)}</div>
+        </div>
+        <div class='row'>
+          <select data-status='${o.id}'>${opts}</select>
+          <button class='btn small ${o.paid ? 'ghost' : 'sun'}' data-paid='${o.id}'>${o.paid ? 'Mark unpaid' : 'Mark paid'}</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function render() {
+    renderStats();
+    renderTabs();
+    renderList();
+  }
+
+  $('tabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-f]');
+    if (!b) return;
+    filter = b.getAttribute('data-f');
+    render();
+  });
+
+  $('list').addEventListener('change', async function (ev) {
+    var sel = ev.target.closest('select[data-status]');
+    if (!sel) return;
+    var o = orders.filter(function (x) { return x.id === sel.getAttribute('data-status'); })[0];
+    if (!o) return;
+    try {
+      await rpc('admin_update_order', { p_passcode: pass, p_id: o.id, p_status: sel.value, p_paid: o.paid });
+      await fetchOrders();
+    } catch (e) { alert('Could not update. Please try again.'); await fetchOrders(); }
+  });
+
+  $('list').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('button[data-paid]');
+    if (!b) return;
+    var o = orders.filter(function (x) { return x.id === b.getAttribute('data-paid'); })[0];
+    if (!o) return;
+    try {
+      await rpc('admin_update_order', { p_passcode: pass, p_id: o.id, p_status: o.status, p_paid: !o.paid });
+      await fetchOrders();
+    } catch (e) { alert('Could not update. Please try again.'); }
+  });
+
+  if (pass) {
+    fetchOrders().then(function () { showApp(true); }).catch(function () {
+      pass = null;
+      try { sessionStorage.removeItem('bb-admin'); } catch (e) {}
+      showApp(false);
+    });
+  }
+})();
+</script>
+</body>
+</html>
