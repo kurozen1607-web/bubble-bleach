@@ -5,7 +5,7 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>Bubble Bleach | Customer Account</title>
 <style>
-:root{--bg:#05070d;--panel:rgba(20,60,140,.10);--panel-hi:rgba(40,110,230,.16);--edge:rgba(80,150,255,.22);--text:#eef4ff;--soft:rgba(220,232,255,.62);--accent:#2f80ff;--accent-hi:#6cb4ff;--green:#7ee0a8;--red:#ff8f9a}
+:root{--bg:#05070d;--panel:rgba(20,60,140,.10);--panel-hi:rgba(40,110,230,.16);--edge:rgba(80,150,255,.22);--text:#eef4ff;--soft:rgba(220,232,255,.62);--accent:#2f80ff;--accent-hi:#6cb4ff;--green:#7ee0a8;--amber:#ffd27a;--red:#ff8f9a}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;background:radial-gradient(circle at 80% 0%,rgba(47,128,255,.30) 0,transparent 38%),radial-gradient(circle at 0% 100%,rgba(47,128,255,.14) 0,transparent 34%),linear-gradient(180deg,#0a1020 0%,#05070d 100%);background-attachment:fixed}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
@@ -56,6 +56,7 @@ tr:last-child td{border-bottom:0}
 .grid .full{grid-column:1/-1}
 label{display:block;font-size:.82rem;font-weight:600;color:var(--soft);margin-bottom:6px}
 input,select,textarea{width:100%;font:inherit;color:var(--text);background:rgba(10,30,70,.35);border:1px solid rgba(80,150,255,.25);border-radius:14px;padding:12px 14px}
+input[type=file]{padding:10px;font-size:.9rem}
 input::placeholder,textarea::placeholder{color:rgba(220,232,255,.35)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,128,255,.25)}
 select option{color:#05070d}
@@ -81,6 +82,7 @@ select option{color:#05070d}
 .step.done{background:var(--accent);color:#fff;border-color:transparent}
 .chip{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:8px}
 .chip.paid{background:rgba(126,224,168,.14);color:var(--green);border:1px solid rgba(126,224,168,.35)}
+.chip.waiting{background:rgba(255,210,122,.12);color:var(--amber);border:1px solid rgba(255,210,122,.35)}
 .chip.unpaid{background:rgba(255,143,154,.12);color:var(--red);border:1px solid rgba(255,143,154,.35)}
 .empty{color:var(--soft);text-align:center;padding:18px 0}
 footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
@@ -205,8 +207,10 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         </div>
         <div class='pay'>
           <h3>How to pay</h3>
-          <p>GCash: <b>0993 596 8202</b></p>
-          <p class='muted'>Name on account: LO****S P. Send your payment, then our staff will mark your order as paid.</p>
+          <p>1. Send payment via GCash to <b>0993 596 8202</b></p>
+          <p>2. Take a screenshot of the receipt</p>
+          <p>3. Upload it below when you place your order. Staff will confirm and mark your order as paid.</p>
+          <p class='muted'>Name on account: LO****S P.</p>
         </div>
         <h3>Place a new order</h3>
         <form id='orderForm' novalidate>
@@ -216,8 +220,9 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
             <div><label for='oLoads'>Number of loads</label><input id='oLoads' type='number' min='1' step='1' value='1'></div>
             <div class='full'><label for='oAddress'>Pickup address</label><input id='oAddress' autocomplete='street-address' placeholder='House no., street, barangay'></div>
             <div class='full'><label for='oNotes'>Notes</label><textarea id='oNotes' rows='2' placeholder='e.g. Please separate the white clothes'></textarea></div>
+            <div class='full'><label for='oReceipt'>GCash receipt (screenshot, required)</label><input id='oReceipt' type='file' accept='image/jpeg,image/png,image/webp'></div>
           </div>
-          <button class='btn sun' type='submit'>Send order</button>
+          <button class='btn sun' type='submit' id='oSubmit'>Send order</button>
           <div class='err' id='oErr'></div>
           <div class='ok' id='oOk'></div>
         </form>
@@ -235,12 +240,15 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   var SB_URL = 'https://ccvtabzggkosziprivvg.supabase.co';
   var SB_KEY = 'sb_publishable_j05Pg66QscRSuoYdZvdVLw_flFkoLLV';
   var STEPS = ['Received', 'Washing', 'Drying', 'Ready', 'Picked up'];
+  var ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
+  var MAX_BYTES = 5 * 1024 * 1024;
   var MSG = {
     invalid_login: 'Wrong email/phone number or password.',
     account_exists: 'An account with this email or phone number already exists. Please log in.',
     invalid_identifier: 'Enter a valid email address or 10 to 11 digit phone number.',
     weak_password: 'Password must be at least 6 characters.',
-    name_required: 'Please enter your name.'
+    name_required: 'Please enter your name.',
+    receipt_required: 'Please upload your GCash receipt before sending the order.'
   };
   var session = null;
   try { session = JSON.parse(sessionStorage.getItem('bb-session') || 'null'); } catch (e) {}
@@ -267,6 +275,17 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     var d = t ? JSON.parse(t) : null;
     if (!r.ok) throw new Error((d && (d.message || d.hint)) || 'error');
     return d;
+  }
+  async function uploadReceipt(file) {
+    var ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    var name = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
+    var r = await fetch(SB_URL + '/storage/v1/object/receipts/' + name, {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': file.type },
+      body: file
+    });
+    if (!r.ok) throw new Error('upload_failed');
+    return SB_URL + '/storage/v1/object/public/receipts/' + name;
   }
   function saveSession(name, identifier, password) {
     session = { name: name, identifier: identifier, password: password };
@@ -345,8 +364,15 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     $('oErr').textContent = '';
     $('oOk').textContent = '';
     var address = $('oAddress').value.trim();
+    var file = $('oReceipt').files[0];
     if (!address) { $('oErr').textContent = 'Please enter your pickup address.'; return; }
+    if (!file) { $('oErr').textContent = 'Please upload your GCash receipt before sending the order.'; return; }
+    if (ALLOWED.indexOf(file.type) === -1) { $('oErr').textContent = 'Receipt must be a JPG, PNG, or WEBP image.'; return; }
+    if (file.size > MAX_BYTES) { $('oErr').textContent = 'Receipt image is too large. Please use one under 5 MB.'; return; }
+    $('oSubmit').disabled = true;
     try {
+      $('oSubmit').textContent = 'Uploading receipt...';
+      var url = await uploadReceipt(file);
       await rpc('place_order', {
         p_identifier: session.identifier,
         p_password: session.password,
@@ -354,16 +380,23 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         p_loads: parseInt($('oLoads').value, 10) || 1,
         p_extra: 0,
         p_address: address,
-        p_notes: $('oNotes').value.trim()
+        p_notes: $('oNotes').value.trim(),
+        p_receipt_url: url
       });
-      $('oOk').textContent = 'Order received! Track its status below.';
+      $('oOk').textContent = 'Order sent with your receipt. Staff will confirm your payment.';
       $('oAddress').value = '';
       $('oNotes').value = '';
       $('oLoads').value = '1';
+      $('oReceipt').value = '';
       loadOrders();
     } catch (e) {
-      $('oErr').textContent = friendly(e);
+      $('oErr').textContent = (e && e.message || '').indexOf('upload_failed') !== -1
+        ? 'Could not upload the receipt. Please try again.'
+        : friendly(e);
       if ((e.message || '').indexOf('invalid_login') !== -1) { clearSession(); showScreen(); }
+    } finally {
+      $('oSubmit').disabled = false;
+      $('oSubmit').textContent = 'Send order';
     }
   });
 
@@ -382,12 +415,15 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
           return `<span class='step${i <= idx ? ' done' : ''}'>${s}</span>`;
         }).join('');
         var date = new Date(o.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+        var chip = o.paid ? `<span class='chip paid'>Paid</span>`
+          : o.receipt_url ? `<span class='chip waiting'>Waiting for confirmation</span>`
+          : `<span class='chip unpaid'>Unpaid</span>`;
         return `<div class='order'>
           <div class='ot'>
             <div>
               <b>${esc(o.service)} x ${o.loads}</b>
               <div class='muted'>${date}${o.pickup_address ? ' · ' + esc(o.pickup_address) : ''}</div>
-              <span class='chip ${o.paid ? 'paid' : 'unpaid'}'>${o.paid ? 'Paid' : 'Unpaid'}</span>
+              ${chip}
             </div>
             <div class='amt'>${peso(o.total)}</div>
           </div>
