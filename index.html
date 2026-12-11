@@ -5,77 +5,82 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>Bubble Bleach | Pricing and Orders</title>
 <style>
-:root{--aqua:#0fb5b0;--aqua-deep:#07706e;--navy:#0b2a3a;--sun:#ffb703;--mist:#eefaf9;--card:#fff;--ink:#0b2a3a;--soft:#55707a;--line:#d6ebea;--red:#c0392b;--green:#137a4b}
+:root{--aqua:#0fb5b0;--aqua-deep:#07706e;--navy:#0b2a3a;--sun:#ffb703;--glass:rgba(255,255,255,.14);--glass-strong:rgba(255,255,255,.24);--edge:rgba(255,255,255,.38);--text:#f4fbfb;--soft:rgba(244,251,251,.74);--line:rgba(255,255,255,.22);--red:#ff9b8f;--green:#8ff0c0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--mist);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;background:radial-gradient(circle at 12% 8%,#2fd6cf 0,transparent 38%),radial-gradient(circle at 88% 18%,#ffb703 0,transparent 32%),radial-gradient(circle at 60% 85%,#2a7fd4 0,transparent 42%),radial-gradient(circle at 10% 92%,#0fb5b0 0,transparent 35%),linear-gradient(160deg,#07706e 0%,#0b2a3a 100%);background-attachment:fixed}
 .wrap{max-width:980px;margin:0 auto;padding:0 20px}
-.hero{background:linear-gradient(160deg,var(--aqua),var(--aqua-deep) 60%,var(--navy));color:#fff;padding:64px 0 84px;text-align:center}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--edge);border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+.hero{text-align:center;padding:64px 0 40px}
+.hero .glass{padding:44px 28px}
 .hero h1{font-size:clamp(2.2rem,6vw,3.2rem);margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
-.hero p{margin:0 auto;max-width:520px;opacity:.92}
-.hero a.cta{display:inline-block;margin-top:24px;background:var(--sun);color:var(--navy);text-decoration:none;font-weight:700;padding:14px 28px;border-radius:999px}
-section{padding:56px 0 0}
+.hero p{margin:0 auto;max-width:520px;color:var(--soft)}
+.hero a.cta{display:inline-block;margin-top:24px;background:var(--sun);color:var(--navy);text-decoration:none;font-weight:700;padding:14px 28px;border-radius:999px;box-shadow:0 8px 24px rgba(255,183,3,.35)}
+section{padding:40px 0 0}
 h2{font-size:2rem;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
 h3{font-size:1.2rem;margin:0 0 14px}
-.head{text-align:center;margin-bottom:28px}
+.head{text-align:center;margin-bottom:26px}
 .lead{color:var(--soft);margin:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.card{background:var(--card);border-radius:20px;padding:26px 24px;box-shadow:0 6px 24px rgba(11,42,58,.07);border-top:6px solid var(--aqua);display:flex;flex-direction:column}
-.card.sun{border-top-color:var(--sun)}
-.card.navy{border-top-color:var(--navy)}
+.card{padding:26px 24px;display:flex;flex-direction:column}
 .card h3{margin:0 0 4px}
 .card .d{color:var(--soft);font-size:.92rem;margin:0 0 14px}
-.price{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;margin:0}
-.price span{font-size:1.4rem;color:var(--aqua-deep);vertical-align:top;margin-right:2px}
+.price{font-size:3rem;font-weight:800;letter-spacing:-.03em;line-height:1;color:#fff;font-variant-numeric:tabular-nums;margin:0;text-shadow:0 2px 14px rgba(0,0,0,.2)}
+.price span{font-size:1.4rem;color:var(--sun);vertical-align:top;margin-right:2px}
 .unit{color:var(--soft);font-size:.9rem;margin:4px 0 14px}
 .card ul{list-style:none;margin:auto 0 0;padding:0}
 .card li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
 .card li:first-child{border-top:0}
-.tbl{background:var(--card);border-radius:20px;box-shadow:0 6px 24px rgba(11,42,58,.07);overflow-x:auto;margin-top:18px}
+.tbl{margin-top:18px;overflow-x:auto;padding:4px}
 table{width:100%;border-collapse:collapse}
-th,td{padding:15px 20px;text-align:left;border-bottom:1px solid var(--line)}
-th{background:var(--navy);color:#fff;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-td.n{font-weight:800;color:var(--aqua-deep);font-size:1.05rem}
+td.n{font-weight:800;color:var(--sun);font-size:1.05rem}
 tr:last-child td{border-bottom:0}
-.panel{background:var(--card);border-radius:24px;padding:28px;box-shadow:0 6px 24px rgba(11,42,58,.07)}
-.tabs{display:flex;gap:6px;background:var(--mist);border-radius:999px;padding:4px;margin-bottom:22px}
+.panel{padding:28px}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:22px}
 .tabs button{flex:1;border:0;background:none;padding:10px;border-radius:999px;font:inherit;font-weight:600;color:var(--soft);cursor:pointer}
-.tabs button.on{background:var(--navy);color:#fff}
+.tabs button.on{background:rgba(255,255,255,.9);color:var(--navy)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
 .grid .full{grid-column:1/-1}
-label{display:block;font-size:.85rem;font-weight:600;color:var(--soft);margin-bottom:4px}
-input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--mist);border:2px solid transparent;border-radius:12px;padding:12px 14px}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--aqua)}
-.btn{width:100%;font:inherit;font-weight:700;background:var(--navy);color:#fff;border:0;border-radius:14px;padding:14px;cursor:pointer;margin-top:18px}
-.btn.sun{background:var(--sun);color:var(--navy)}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--soft);margin-bottom:6px}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:12px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+input::placeholder,textarea::placeholder{color:rgba(244,251,251,.55)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,183,3,.25)}
+select option{color:var(--navy)}
+.btn{width:100%;font:inherit;font-weight:700;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:14px;cursor:pointer;margin-top:18px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.btn:hover{background:rgba(255,255,255,.3)}
+.btn.sun{background:linear-gradient(135deg,#ffd166,#ffb703);color:var(--navy);border-color:transparent;box-shadow:0 8px 24px rgba(255,183,3,.35)}
 .btn:disabled{opacity:.6}
 .err{color:var(--red);min-height:1.3em;font-size:.9rem;margin-top:10px}
 .ok{color:var(--green);min-height:1.3em;font-size:.9rem;margin-top:10px}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
-.hdr button{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;color:var(--soft);cursor:pointer}
-.order{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.hdr button{background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:inherit;color:#fff;cursor:pointer}
+.order{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:12px}
 .ot{display:flex;justify-content:space-between;gap:12px}
 .ot b{font-size:1.02rem}
 .muted{color:var(--soft);font-size:.9rem}
 .amt{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.step{font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--mist);color:var(--soft)}
-.step.done{background:var(--aqua);color:#fff}
+.step{font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--soft)}
+.step.done{background:rgba(255,183,3,.9);color:var(--navy);border-color:transparent}
 .chip{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:8px}
-.chip.paid{background:#e3f6ee;color:var(--green)}
-.chip.unpaid{background:#fdecea;color:var(--red)}
+.chip.paid{background:rgba(143,240,192,.2);color:var(--green);border:1px solid rgba(143,240,192,.4)}
+.chip.unpaid{background:rgba(255,155,143,.18);color:var(--red);border:1px solid rgba(255,155,143,.4)}
 .empty{color:var(--soft);text-align:center;padding:18px 0}
 footer{text-align:center;color:var(--soft);font-size:.88rem;padding:48px 20px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.hero{padding:52px 0 76px}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.hero{padding:44px 0 28px}}
 </style>
 </head>
 <body>
 
 <header class='hero'>
   <div class='wrap'>
-    <h1>Bubble Bleach</h1>
-    <p>Clean, fresh, and neatly folded. Check our prices, place an order, and track your laundry.</p>
-    <a class='cta' href='#account'>Order now</a>
+    <div class='glass'>
+      <h1>Bubble Bleach</h1>
+      <p>Clean, fresh, and neatly folded. Check our prices, place an order, and track your laundry.</p>
+      <a class='cta' href='#account'>Order now</a>
+    </div>
   </div>
 </header>
 
@@ -83,21 +88,21 @@ footer{text-align:center;color:var(--soft);font-size:.88rem;padding:48px 20px}
   <section>
     <div class='head'><h2>Our prices</h2><p class='lead'>Price per load. Detergent and softener can be added to any set.</p></div>
     <div class='cards'>
-      <article class='card sun'>
+      <article class='card glass'>
         <h3>Full Service</h3>
         <p class='d'>Washed, dried, folded, with Ariel, Downy, and plastic.</p>
         <p class='price'><span>₱</span>190</p>
         <p class='unit'>per load</p>
         <ul><li>Wash</li><li>Dry</li><li>Fold</li><li>Ariel + Downy</li><li>Plastic</li></ul>
       </article>
-      <article class='card'>
+      <article class='card glass'>
         <h3>Regular</h3>
         <p class='d'>Washed and dried. Fold it at home.</p>
         <p class='price'><span>₱</span>139</p>
         <p class='unit'>per load</p>
         <ul><li>Wash</li><li>Dry</li></ul>
       </article>
-      <article class='card navy'>
+      <article class='card glass'>
         <h3>Set C</h3>
         <p class='d'>Set A or B, plus extra detergent and softener.</p>
         <p class='price'><span>₱</span>216</p>
@@ -105,7 +110,7 @@ footer{text-align:center;color:var(--soft);font-size:.88rem;padding:48px 20px}
         <ul><li>Set A or B</li><li>2 x Ariel / Tide</li><li>2 x Surf / Downy</li></ul>
       </article>
     </div>
-    <div class='tbl'>
+    <div class='tbl glass'>
       <table>
         <thead><tr><th>Set</th><th>Includes</th><th class='n'>Price</th></tr></thead>
         <tbody>
@@ -122,7 +127,7 @@ footer{text-align:center;color:var(--soft);font-size:.88rem;padding:48px 20px}
   <section id='account'>
     <div class='head'><h2>Your account</h2><p class='lead'>Sign up with your phone number and a PIN to order and track your laundry.</p></div>
 
-    <div class='panel' id='authPanel'>
+    <div class='panel glass' id='authPanel'>
       <div class='tabs'>
         <button id='tabLogin' class='on' type='button'>Log in</button>
         <button id='tabSignup' type='button'>Sign up</button>
@@ -146,7 +151,7 @@ footer{text-align:center;color:var(--soft);font-size:.88rem;padding:48px 20px}
       </form>
     </div>
 
-    <div class='panel' id='dashPanel' hidden>
+    <div class='panel glass' id='dashPanel' hidden>
       <div class='hdr'>
         <div><b id='who'></b><div class='muted'>Phone: <span id='whoPhone'></span></div></div>
         <button id='logout' type='button'>Log out</button>

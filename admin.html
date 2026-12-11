@@ -5,69 +5,73 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>Bubble Bleach | Admin</title>
 <style>
-:root{--aqua:#0fb5b0;--aqua-deep:#07706e;--navy:#0b2a3a;--sun:#ffb703;--mist:#eefaf9;--card:#fff;--ink:#0b2a3a;--soft:#55707a;--line:#d6ebea;--red:#c0392b;--green:#137a4b}
+:root{--navy:#0b2a3a;--sun:#ffb703;--glass:rgba(255,255,255,.14);--edge:rgba(255,255,255,.38);--text:#f4fbfb;--soft:rgba(244,251,251,.74);--line:rgba(255,255,255,.22);--red:#ff9b8f;--green:#8ff0c0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--mist);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45;background:radial-gradient(circle at 12% 8%,#2fd6cf 0,transparent 38%),radial-gradient(circle at 88% 18%,#ffb703 0,transparent 32%),radial-gradient(circle at 60% 85%,#2a7fd4 0,transparent 42%),radial-gradient(circle at 10% 92%,#0fb5b0 0,transparent 35%),linear-gradient(160deg,#07706e 0%,#0b2a3a 100%);background-attachment:fixed}
 button,select,input{font:inherit}
-.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,var(--aqua),var(--aqua-deep) 60%,var(--navy))}
-.lcard{background:#fff;border-radius:20px;padding:32px 26px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--edge);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.lcard{padding:32px 26px;width:100%;max-width:360px}
 .lcard h1{margin:0 0 4px;font-size:1.5rem}
 .lcard p{margin:0 0 18px;color:var(--soft)}
-.lcard input{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px}
-.btn{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer}
-.btn.sun{background:var(--sun);color:var(--navy)}
-.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.lcard input{width:100%;color:var(--text);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:12px 14px}
+.lcard input::placeholder{color:rgba(244,251,251,.55)}
+.lcard input:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,183,3,.25)}
+.btn{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.btn:hover{background:rgba(255,255,255,.3)}
+.btn.sun{background:linear-gradient(135deg,#ffd166,#ffb703);color:var(--navy);border-color:transparent;box-shadow:0 8px 24px rgba(255,183,3,.35)}
 .btn.small{padding:7px 12px;font-size:.85rem}
+.btn.full{width:100%;padding:12px;margin-top:14px}
 .err{color:var(--red);min-height:1.3em;font-size:.88rem;margin-top:10px}
 #app{display:none}
-header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:5;margin:12px 12px 0;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:1.15rem}
-header .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 main{max-width:920px;margin:0 auto;padding:20px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat{padding:16px}
 .stat .l{font-size:.8rem;color:var(--soft);font-weight:600}
 .stat .v{font-size:1.45rem;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
 .stat .v.warn{color:var(--red)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-.tab{background:#fff;border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:600;cursor:pointer}
-.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.order{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.tab{background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:600;cursor:pointer}
+.tab.on{background:rgba(255,255,255,.9);color:var(--navy);border-color:transparent}
+.order{padding:16px;margin-bottom:12px}
 .ot{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .nm{font-weight:700;font-size:1.05rem}
 .meta{color:var(--soft);font-size:.88rem;margin-top:2px}
 .total{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:6px}
-.chip.paid{background:#e3f6ee;color:var(--green)}
-.chip.unpaid{background:#fdecea;color:var(--red)}
+.chip.paid{background:rgba(143,240,192,.2);color:var(--green);border:1px solid rgba(143,240,192,.4)}
+.chip.unpaid{background:rgba(255,155,143,.18);color:var(--red);border:1px solid rgba(255,155,143,.4)}
 .row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.row select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;flex:1;min-width:160px}
+.row select{background:rgba(255,255,255,.16);color:var(--text);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:7px 10px;flex:1;min-width:160px}
+.row select option{color:var(--navy)}
 .empty{text-align:center;color:var(--soft);padding:36px 0}
 </style>
 </head>
 <body>
 
 <div class='login' id='login'>
-  <form class='lcard' id='loginForm' novalidate>
+  <form class='glass lcard' id='loginForm' novalidate>
     <h1>Bubble Bleach Admin</h1>
     <p>Enter the staff passcode.</p>
     <input id='pass' type='password' inputmode='numeric' autocomplete='current-password' placeholder='Passcode'>
-    <div style='margin-top:14px'><button class='btn sun' type='submit' style='width:100%;padding:12px'>Log in</button></div>
+    <button class='btn sun full' type='submit'>Log in</button>
     <div class='err' id='loginErr'></div>
   </form>
 </div>
 
 <div id='app'>
-  <header>
+  <header class='glass'>
     <h1>Bubble Bleach Admin</h1>
-    <button class='btn ghost small' id='logout' type='button'>Log out</button>
+    <button class='btn small' id='logout' type='button'>Log out</button>
   </header>
   <main>
     <div class='stats'>
-      <div class='stat'><div class='l'>Orders today</div><div class='v' id='sToday'>0</div></div>
-      <div class='stat'><div class='l'>In progress</div><div class='v' id='sActive'>0</div></div>
-      <div class='stat'><div class='l'>Unpaid balance</div><div class='v warn' id='sUnpaid'>₱0</div></div>
-      <div class='stat'><div class='l'>Paid today</div><div class='v' id='sPaid'>₱0</div></div>
+      <div class='stat glass'><div class='l'>Orders today</div><div class='v' id='sToday'>0</div></div>
+      <div class='stat glass'><div class='l'>In progress</div><div class='v' id='sActive'>0</div></div>
+      <div class='stat glass'><div class='l'>Unpaid balance</div><div class='v warn' id='sUnpaid'>₱0</div></div>
+      <div class='stat glass'><div class='l'>Paid today</div><div class='v' id='sPaid'>₱0</div></div>
     </div>
     <div class='tabs' id='tabs'></div>
     <div id='list'></div>
@@ -172,7 +176,7 @@ main{max-width:920px;margin:0 auto;padding:20px}
         return `<option${s === o.status ? ' selected' : ''}>${s}</option>`;
       }).join('');
       var when = new Date(o.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-      return `<article class='order'>
+      return `<article class='order glass'>
         <div class='ot'>
           <div>
             <div class='nm'>${esc(o.customer_name)}</div>
@@ -185,7 +189,7 @@ main{max-width:920px;margin:0 auto;padding:20px}
         </div>
         <div class='row'>
           <select data-status='${o.id}'>${opts}</select>
-          <button class='btn small ${o.paid ? 'ghost' : 'sun'}' data-paid='${o.id}'>${o.paid ? 'Mark unpaid' : 'Mark paid'}</button>
+          <button class='btn small ${o.paid ? '' : 'sun'}' data-paid='${o.id}'>${o.paid ? 'Mark unpaid' : 'Mark paid'}</button>
         </div>
       </article>`;
     }).join('');
