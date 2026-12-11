@@ -104,6 +104,7 @@ main{max-width:960px}
       <h1>Bubble Bleach Admin</h1>
       <div class='hright'>
         <button class='btn small active' id='navOrders' type='button'>Orders</button>
+        <button class='btn small' id='navResets' type='button'>Password resets</button>
         <button class='btn small' id='navSettings' type='button'>Settings</button>
         <span id='staffName' class='meta'></span>
         <button class='btn small' id='logout' type='button'>Log out</button>
@@ -119,6 +120,14 @@ main{max-width:960px}
       </div>
       <div class='tabs' id='tabs'></div>
       <div id='list'></div>
+    </main>
+
+    <main id='resetsView' hidden>
+      <div class='set glass' style='max-width:none'>
+        <h2>Password reset requests</h2>
+        <p class='hint'>Verify the customer first, by phone call or in person. Then set a new password and give it to them.</p>
+      </div>
+      <div id='resetList' style='margin-top:14px'></div>
     </main>
 
     <main id='settingsView' hidden>
@@ -145,6 +154,7 @@ main{max-width:960px}
   var FILTERS = ['All', 'Active', 'Unpaid'].concat(STATUSES);
   var staff = null;
   var orders = [];
+  var resets = [];
   var filter = 'All';
   try { staff = JSON.parse(sessionStorage.getItem('bb-staff') || 'null'); } catch (e) {}
 
@@ -185,13 +195,46 @@ main{max-width:960px}
   }
   function showView(name) {
     $('ordersView').hidden = name !== 'orders';
+    $('resetsView').hidden = name !== 'resets';
     $('settingsView').hidden = name !== 'settings';
     $('navOrders').classList.toggle('active', name === 'orders');
+    $('navResets').classList.toggle('active', name === 'resets');
     $('navSettings').classList.toggle('active', name === 'settings');
+    if (name === 'resets') loadResets();
   }
   async function fetchOrders() {
     orders = await rpc('admin_list_orders', { p_identifier: staff.identifier, p_password: staff.password });
     render();
+    loadResetCount();
+  }
+  async function loadResetCount() {
+    try {
+      resets = await rpc('admin_list_resets', { p_identifier: staff.identifier, p_password: staff.password });
+      $('navResets').textContent = resets.length ? 'Password resets (' + resets.length + ')' : 'Password resets';
+    } catch (e) {}
+  }
+  async function loadResets() {
+    $('resetList').innerHTML = `<p class='empty'>Loading...</p>`;
+    try {
+      resets = await rpc('admin_list_resets', { p_identifier: staff.identifier, p_password: staff.password });
+      $('navResets').textContent = resets.length ? 'Password resets (' + resets.length + ')' : 'Password resets';
+      if (!resets.length) { $('resetList').innerHTML = `<p class='empty'>No pending requests.</p>`; return; }
+      $('resetList').innerHTML = resets.map(function (r) {
+        var when = new Date(r.requested_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        var contact = [r.phone, r.email].filter(Boolean).map(esc).join(' · ');
+        return `<article class='order glass'>
+          <div class='nm'>${esc(r.customer_name)}</div>
+          <div class='meta'>${contact}</div>
+          <div class='meta'>Requested ${when}</div>
+          <div class='row'>
+            <button class='btn small sun' data-setpw='${r.request_id}' data-name='${esc(r.customer_name)}'>Set new password</button>
+            <button class='btn small' data-dismiss='${r.request_id}'>Dismiss</button>
+          </div>
+        </article>`;
+      }).join('');
+    } catch (e) {
+      $('resetList').innerHTML = `<p class='empty'>Could not load requests.</p>`;
+    }
   }
   function showLoginTab(login) {
     $('loginForm').hidden = !login;
@@ -203,6 +246,7 @@ main{max-width:960px}
   $('tabLogin').onclick = function () { showLoginTab(true); };
   $('tabCreate').onclick = function () { showLoginTab(false); };
   $('navOrders').onclick = function () { showView('orders'); };
+  $('navResets').onclick = function () { showView('resets'); };
   $('navSettings').onclick = function () { showView('settings'); };
 
   $('loginForm').addEventListener('submit', async function (ev) {
@@ -243,6 +287,27 @@ main{max-width:960px}
     }
   });
 
+  $('resetList').addEventListener('click', async function (ev) {
+    var sp = ev.target.closest('button[data-setpw]');
+    var dm = ev.target.closest('button[data-dismiss]');
+    if (sp) {
+      var name = sp.getAttribute('data-name');
+      var pw = window.prompt('New password for ' + name + ' (at least 6 characters):');
+      if (!pw) return;
+      try {
+        await rpc('admin_reset_password', { p_identifier: staff.identifier, p_password: staff.password, p_request_id: sp.getAttribute('data-setpw'), p_new_password: pw });
+        alert('Password updated. Give this password to ' + name + ' and ask them to log in.');
+        loadResets();
+      } catch (e) { alert('Could not reset. Please try again.'); }
+    } else if (dm) {
+      if (!confirm('Dismiss this request?')) return;
+      try {
+        await rpc('admin_dismiss_reset', { p_identifier: staff.identifier, p_password: staff.password, p_request_id: dm.getAttribute('data-dismiss') });
+        loadResets();
+      } catch (e) { alert('Could not dismiss. Please try again.'); }
+    }
+  });
+
   $('codeForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
     $('codeErr').textContent = '';
@@ -263,6 +328,7 @@ main{max-width:960px}
   $('logout').onclick = function () {
     clearStaff();
     orders = [];
+    resets = [];
     showApp(false);
   };
 

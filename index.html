@@ -59,15 +59,19 @@ input,select,textarea{width:100%;font:inherit;color:var(--text);background:rgba(
 input::placeholder,textarea::placeholder{color:rgba(242,242,244,.35)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,123,46,.2)}
 select option{color:#111}
-.hint{color:var(--soft);font-size:.82rem;margin:0 0 16px}
 .btn{width:100%;font:inherit;font-weight:700;background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px;cursor:pointer;margin-top:18px}
 .btn:hover{background:rgba(255,255,255,.14)}
 .btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#121214;border-color:transparent;box-shadow:0 10px 30px rgba(255,123,46,.3)}
 .btn:disabled{opacity:.6}
+.link-btn{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;font-weight:600;padding:0}
+.center{text-align:center;margin-top:14px}
 .err{color:var(--red);min-height:1.3em;font-size:.9rem;margin-top:10px}
 .ok{color:var(--green);min-height:1.3em;font-size:.9rem;margin-top:10px}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 .hdr button{background:none;border:1px solid var(--edge);border-radius:999px;padding:8px 16px;font:inherit;color:var(--text);cursor:pointer}
+.pay{padding:16px;border:1px solid var(--edge);background:rgba(255,255,255,.03);border-radius:18px;margin-bottom:22px}
+.pay p{margin:4px 0}
+.pay b{color:var(--accent)}
 .order{border:1px solid var(--edge);background:rgba(255,255,255,.03);border-radius:18px;padding:16px;margin-bottom:12px}
 .ot{display:flex;justify-content:space-between;gap:12px}
 .ot b{font-size:1.02rem}
@@ -151,7 +155,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     <div class='head'><h2>Customer account</h2><p class='lead'>Log in to place orders and track your laundry.</p></div>
 
     <div class='panel glass' id='authPanel'>
-      <div class='tabs'>
+      <div class='tabs' id='authTabs'>
         <button id='tabLogin' class='on' type='button'>Log in</button>
         <button id='tabSignup' type='button'>Sign up</button>
       </div>
@@ -162,6 +166,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         </div>
         <button class='btn sun' type='submit'>Log in</button>
         <div class='err' id='lErr'></div>
+        <div class='center'><button class='link-btn' id='forgotLink' type='button'>Forgot password?</button></div>
       </form>
       <form id='signupForm' novalidate hidden>
         <div class='grid'>
@@ -172,12 +177,26 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         <button class='btn sun' type='submit'>Create account</button>
         <div class='err' id='sErr'></div>
       </form>
+      <form id='forgotForm' novalidate hidden>
+        <p class='muted'>Enter the email or phone number you signed up with. Our staff will verify your account and give you a new password.</p>
+        <div class='grid'>
+          <div class='full'><label for='fId'>Email or phone number</label><input id='fId' autocomplete='username'></div>
+        </div>
+        <button class='btn sun' type='submit'>Request password reset</button>
+        <div class='ok' id='fMsg'></div>
+        <div class='center'><button class='link-btn' id='forgotBack' type='button'>Back to log in</button></div>
+      </form>
     </div>
 
     <div class='panel glass' id='dashPanel' hidden>
       <div class='hdr'>
         <div><b id='who'></b><div class='muted'>Signed in as <span id='whoId'></span></div></div>
         <button id='logout' type='button'>Log out</button>
+      </div>
+      <div class='pay'>
+        <h3>How to pay</h3>
+        <p>GCash: <b>0993 596 8202</b></p>
+        <p class='muted'>Name on account: LO****S P. Send your payment, then our staff will mark your order as paid.</p>
       </div>
       <h3>Place a new order</h3>
       <form id='orderForm' novalidate>
@@ -246,11 +265,13 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     session = null;
     try { sessionStorage.removeItem('bb-session'); } catch (e) {}
   }
-  function showTab(login) {
-    $('loginForm').hidden = !login;
-    $('signupForm').hidden = login;
-    $('tabLogin').classList.toggle('on', login);
-    $('tabSignup').classList.toggle('on', !login);
+  function showForm(which) {
+    $('authTabs').hidden = which === 'forgot';
+    $('loginForm').hidden = which !== 'login';
+    $('signupForm').hidden = which !== 'signup';
+    $('forgotForm').hidden = which !== 'forgot';
+    $('tabLogin').classList.toggle('on', which === 'login');
+    $('tabSignup').classList.toggle('on', which === 'signup');
   }
   function showDash() {
     var on = !!session;
@@ -263,8 +284,10 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     }
   }
 
-  $('tabLogin').onclick = function () { showTab(true); };
-  $('tabSignup').onclick = function () { showTab(false); };
+  $('tabLogin').onclick = function () { showForm('login'); };
+  $('tabSignup').onclick = function () { showForm('signup'); };
+  $('forgotLink').onclick = function () { $('fMsg').textContent = ''; showForm('forgot'); };
+  $('forgotBack').onclick = function () { showForm('login'); };
   $('topAccount').onclick = function () { location.hash = 'account'; };
   $('logout').onclick = function () { clearSession(); showDash(); };
 
@@ -290,6 +313,20 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
       saveSession(rows[0].name, id, pw);
       showDash();
     } catch (e) { $('sErr').textContent = friendly(e); }
+  });
+
+  $('forgotForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('fMsg').textContent = '';
+    var id = $('fId').value.trim();
+    if (!id) { $('fMsg').textContent = 'Enter your email or phone number.'; return; }
+    try {
+      await rpc('request_password_reset', { p_identifier: id });
+      $('fMsg').textContent = 'Request sent. Our staff will verify your account and give you a new password.';
+      $('fId').value = '';
+    } catch (e) {
+      $('fMsg').textContent = 'Could not send the request. Please try again.';
+    }
   });
 
   $('orderForm').addEventListener('submit', async function (ev) {
