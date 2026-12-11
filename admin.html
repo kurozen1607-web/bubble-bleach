@@ -5,48 +5,54 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>Bubble Bleach | Admin</title>
 <style>
-:root{--navy:#0b2a3a;--sun:#ffb703;--glass:rgba(255,255,255,.14);--edge:rgba(255,255,255,.38);--text:#f4fbfb;--soft:rgba(244,251,251,.74);--line:rgba(255,255,255,.22);--red:#ff9b8f;--green:#8ff0c0}
+:root{--bg:#141416;--panel:rgba(255,255,255,.05);--panel-hi:rgba(255,255,255,.09);--edge:rgba(255,255,255,.09);--text:#f2f2f4;--soft:rgba(242,242,244,.6);--accent:#ff7b2e;--accent-hi:#ffa35c;--green:#7ee0a8;--red:#ff8f7a}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45;background:radial-gradient(circle at 12% 8%,#2fd6cf 0,transparent 38%),radial-gradient(circle at 88% 18%,#ffb703 0,transparent 32%),radial-gradient(circle at 60% 85%,#2a7fd4 0,transparent 42%),radial-gradient(circle at 10% 92%,#0fb5b0 0,transparent 35%),linear-gradient(160deg,#07706e 0%,#0b2a3a 100%);background-attachment:fixed}
+body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45;background:radial-gradient(circle at 78% 4%,rgba(255,123,46,.26) 0,transparent 36%),radial-gradient(circle at 0% 100%,rgba(255,123,46,.12) 0,transparent 32%),linear-gradient(180deg,#1c1c20 0%,#111113 100%);background-attachment:fixed}
 button,select,input{font:inherit}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--edge);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
+.glass{background:linear-gradient(160deg,var(--panel-hi),var(--panel));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid var(--edge);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
 .lcard{padding:32px 26px;width:100%;max-width:360px}
-.lcard h1{margin:0 0 4px;font-size:1.5rem}
+.lcard h1{margin:0 0 4px;font-size:1.5rem;font-weight:800}
 .lcard p{margin:0 0 18px;color:var(--soft)}
-.lcard input{width:100%;color:var(--text);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:12px 14px}
-.lcard input::placeholder{color:rgba(244,251,251,.55)}
-.lcard input:focus{outline:none;border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,183,3,.25)}
-.btn{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.btn:hover{background:rgba(255,255,255,.3)}
-.btn.sun{background:linear-gradient(135deg,#ffd166,#ffb703);color:var(--navy);border-color:transparent;box-shadow:0 8px 24px rgba(255,183,3,.35)}
+.lcard input{width:100%;color:var(--text);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.lcard input::placeholder{color:rgba(242,242,244,.35)}
+.lcard input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,123,46,.2)}
+.btn{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#121214;border-color:transparent;box-shadow:0 10px 30px rgba(255,123,46,.3)}
 .btn.small{padding:7px 12px;font-size:.85rem}
 .btn.full{width:100%;padding:12px;margin-top:14px}
 .err{color:var(--red);min-height:1.3em;font-size:.88rem;margin-top:10px}
 #app{display:none}
-header{position:sticky;top:0;z-index:5;margin:12px 12px 0;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:1.15rem}
-main{max-width:920px;margin:0 auto;padding:20px}
+.rail{position:fixed;left:14px;top:14px;bottom:14px;width:56px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0;z-index:6}
+.rail .dot{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:.9rem;border:1px solid transparent}
+.rail .dot.on{background:rgba(255,255,255,.1);color:var(--text);border-color:var(--edge)}
+.rail .logo{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-hi));margin-bottom:10px}
+.wrapper{margin-left:90px;padding:20px 22px 40px}
+header{position:sticky;top:14px;z-index:5;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header h1{margin:0;font-size:1.15rem;font-weight:800}
+main{max-width:960px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
-.stat{padding:16px}
-.stat .l{font-size:.8rem;color:var(--soft);font-weight:600}
-.stat .v{font-size:1.45rem;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat{padding:18px}
+.stat .l{font-size:.78rem;color:var(--soft);font-weight:600}
+.stat .v{font-size:1.5rem;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .stat .v.warn{color:var(--red)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-.tab{background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:600;cursor:pointer}
-.tab.on{background:rgba(255,255,255,.9);color:var(--navy);border-color:transparent}
-.order{padding:16px;margin-bottom:12px}
+.tab{background:rgba(255,255,255,.04);border:1px solid var(--edge);color:var(--soft);border-radius:999px;padding:6px 14px;font-size:.84rem;font-weight:600;cursor:pointer}
+.tab.on{background:var(--text);color:#111;border-color:transparent}
+.order{padding:18px;margin-bottom:12px}
 .ot{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .nm{font-weight:700;font-size:1.05rem}
-.meta{color:var(--soft);font-size:.88rem;margin-top:2px}
-.total{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chip{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:6px}
-.chip.paid{background:rgba(143,240,192,.2);color:var(--green);border:1px solid rgba(143,240,192,.4)}
-.chip.unpaid{background:rgba(255,155,143,.18);color:var(--red);border:1px solid rgba(255,155,143,.4)}
+.meta{color:var(--soft);font-size:.87rem;margin-top:2px}
+.total{font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:6px}
+.chip.paid{background:rgba(126,224,168,.14);color:var(--green);border:1px solid rgba(126,224,168,.35)}
+.chip.unpaid{background:rgba(255,143,122,.12);color:var(--red);border:1px solid rgba(255,143,122,.35)}
 .row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.row select{background:rgba(255,255,255,.16);color:var(--text);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:7px 10px;flex:1;min-width:160px}
-.row select option{color:var(--navy)}
+.row select{background:rgba(255,255,255,.05);color:var(--text);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 10px;flex:1;min-width:160px}
+.row select option{color:#111}
 .empty{text-align:center;color:var(--soft);padding:36px 0}
+@media(max-width:600px){.wrapper{margin-left:0;padding-top:84px}.rail{display:none}}
 </style>
 </head>
 <body>
@@ -62,20 +68,29 @@ main{max-width:920px;margin:0 auto;padding:20px}
 </div>
 
 <div id='app'>
-  <header class='glass'>
-    <h1>Bubble Bleach Admin</h1>
-    <button class='btn small' id='logout' type='button'>Log out</button>
-  </header>
-  <main>
-    <div class='stats'>
-      <div class='stat glass'><div class='l'>Orders today</div><div class='v' id='sToday'>0</div></div>
-      <div class='stat glass'><div class='l'>In progress</div><div class='v' id='sActive'>0</div></div>
-      <div class='stat glass'><div class='l'>Unpaid balance</div><div class='v warn' id='sUnpaid'>₱0</div></div>
-      <div class='stat glass'><div class='l'>Paid today</div><div class='v' id='sPaid'>₱0</div></div>
-    </div>
-    <div class='tabs' id='tabs'></div>
-    <div id='list'></div>
-  </main>
+  <aside class='glass rail'>
+    <div class='logo'></div>
+    <div class='dot on'>▦</div>
+    <div class='dot'>✓</div>
+    <div class='dot'>≡</div>
+    <div class='dot'>⚙</div>
+  </aside>
+  <div class='wrapper'>
+    <header class='glass'>
+      <h1>Bubble Bleach Admin</h1>
+      <button class='btn small' id='logout' type='button'>Log out</button>
+    </header>
+    <main>
+      <div class='stats'>
+        <div class='stat glass'><div class='l'>Orders today</div><div class='v' id='sToday'>0</div></div>
+        <div class='stat glass'><div class='l'>In progress</div><div class='v' id='sActive'>0</div></div>
+        <div class='stat glass'><div class='l'>Unpaid balance</div><div class='v warn' id='sUnpaid'>₱0</div></div>
+        <div class='stat glass'><div class='l'>Paid today</div><div class='v' id='sPaid'>₱0</div></div>
+      </div>
+      <div class='tabs' id='tabs'></div>
+      <div id='list'></div>
+    </main>
+  </div>
 </div>
 
 <script>
