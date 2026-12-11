@@ -60,16 +60,20 @@ input[type=file]{padding:10px;font-size:.9rem}
 input::placeholder,textarea::placeholder{color:rgba(220,232,255,.35)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,128,255,.25)}
 select option{color:#05070d}
-.btn{width:100%;font:inherit;font-weight:700;background:rgba(40,110,230,.14);color:var(--text);border:1px solid var(--edge);border-radius:14px;padding:14px;cursor:pointer;margin-top:18px}
+.btn{font:inherit;font-weight:700;background:rgba(40,110,230,.14);color:var(--text);border:1px solid var(--edge);border-radius:14px;padding:13px 22px;cursor:pointer}
 .btn:hover{background:rgba(40,110,230,.24)}
 .btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#fff;border-color:transparent;box-shadow:0 10px 30px rgba(47,128,255,.4)}
 .btn:disabled{opacity:.6}
+.btnrow{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.btnrow .btn{flex:1;min-width:120px}
 .link-btn{background:none;border:0;color:var(--accent-hi);cursor:pointer;font:inherit;font-weight:600;padding:0}
 .center{text-align:center;margin-top:14px}
 .err{color:var(--red);min-height:1.3em;font-size:.9rem;margin-top:10px}
 .ok{color:var(--green);min-height:1.3em;font-size:.9rem;margin-top:10px}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-.pay{padding:16px;border:1px solid var(--edge);background:rgba(10,30,70,.25);border-radius:18px;margin-bottom:22px}
+.stepbar{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-hi);margin-bottom:16px}
+.pay{padding:18px;border:1px solid var(--edge);background:rgba(10,30,70,.25);border-radius:18px;margin-bottom:18px;text-align:center}
+.pay img{max-width:260px;width:100%;border-radius:14px;background:#fff;padding:8px;margin:8px auto 12px;display:block}
 .pay p{margin:4px 0}
 .pay b{color:var(--accent-hi)}
 .order{border:1px solid var(--edge);background:rgba(10,30,70,.25);border-radius:18px;padding:16px;margin-bottom:12px}
@@ -116,7 +120,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
           <div class='full'><label for='lId'>Email or phone number</label><input id='lId' autocomplete='username' placeholder='you@email.com or 09xx xxx xxxx'></div>
           <div class='full'><label for='lPass'>Password</label><input id='lPass' type='password' autocomplete='current-password' placeholder='Your password'></div>
         </div>
-        <button class='btn sun' type='submit'>Log in</button>
+        <button class='btn sun' type='submit' style='width:100%;margin-top:18px'>Log in</button>
         <div class='err' id='lErr'></div>
         <div class='center'><button class='link-btn' id='forgotLink' type='button'>Forgot password?</button></div>
       </form>
@@ -126,7 +130,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
           <div class='full'><label for='sId'>Email or phone number</label><input id='sId' autocomplete='username' placeholder='you@email.com or 09xx xxx xxxx'></div>
           <div class='full'><label for='sPass'>Create a password</label><input id='sPass' type='password' autocomplete='new-password' placeholder='At least 6 characters'></div>
         </div>
-        <button class='btn sun' type='submit'>Create account</button>
+        <button class='btn sun' type='submit' style='width:100%;margin-top:18px'>Create account</button>
         <div class='err' id='sErr'></div>
       </form>
       <form id='forgotForm' novalidate hidden>
@@ -134,7 +138,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         <div class='grid'>
           <div class='full'><label for='fId'>Email or phone number</label><input id='fId' autocomplete='username'></div>
         </div>
-        <button class='btn sun' type='submit'>Request password reset</button>
+        <button class='btn sun' type='submit' style='width:100%;margin-top:18px'>Request password reset</button>
         <div class='ok' id='fMsg'></div>
         <div class='center'><button class='link-btn' id='forgotBack' type='button'>Back to log in</button></div>
       </form>
@@ -205,25 +209,51 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         <div class='hdr'>
           <div><b id='who'></b><div class='muted'>Signed in as <span id='whoId'></span></div></div>
         </div>
-        <div class='pay'>
-          <h3>How to pay</h3>
-          <p>1. Send payment via GCash to <b>0993 596 8202</b></p>
-          <p>2. Take a screenshot of the receipt</p>
-          <p>3. Upload it below when you place your order. Staff will confirm and mark your order as paid.</p>
-          <p class='muted'>Name on account: LO****S P.</p>
-        </div>
         <h3>Place a new order</h3>
+        <div class='stepbar' id='stepBar'>Step 1 of 3 · Choose your service</div>
         <form id='orderForm' novalidate>
-          <div class='grid'>
-            <div><label for='oService'>Service</label>
-              <select id='oService'><option>Full Service</option><option>Regular</option><option>Set A</option><option>Set B</option><option>Set C</option></select></div>
-            <div><label for='oLoads'>Number of loads</label><input id='oLoads' type='number' min='1' step='1' value='1'></div>
-            <div class='full'><label for='oAddress'>Pickup address</label><input id='oAddress' autocomplete='street-address' placeholder='House no., street, barangay'></div>
-            <div class='full'><label for='oNotes'>Notes</label><textarea id='oNotes' rows='2' placeholder='e.g. Please separate the white clothes'></textarea></div>
-            <div class='full'><label for='oReceipt'>GCash receipt (screenshot, required)</label><input id='oReceipt' type='file' accept='image/jpeg,image/png,image/webp'></div>
+          <div id='step1'>
+            <div class='grid'>
+              <div><label for='oService'>Service</label>
+                <select id='oService'><option>Full Service</option><option>Regular</option><option>Set A</option><option>Set B</option><option>Set C</option></select></div>
+              <div><label for='oLoads'>Number of loads</label><input id='oLoads' type='number' min='1' step='1' value='1'></div>
+            </div>
+            <div class='btnrow'><button class='btn sun' type='button' id='toStep2'>Next</button></div>
+            <div class='err' id='s1Err'></div>
           </div>
-          <button class='btn sun' type='submit' id='oSubmit'>Send order</button>
-          <div class='err' id='oErr'></div>
+
+          <div id='step2' hidden>
+            <div class='grid'>
+              <div class='full'><label for='oAddress'>Pickup address</label><input id='oAddress' autocomplete='street-address' placeholder='House no., street, barangay'></div>
+              <div class='full'><label for='oNotes'>Notes (optional)</label><textarea id='oNotes' rows='2' placeholder='e.g. Please separate the white clothes'></textarea></div>
+            </div>
+            <div class='btnrow'>
+              <button class='btn' type='button' id='backTo1'>Back</button>
+              <button class='btn sun' type='button' id='toStep3'>Next</button>
+            </div>
+            <div class='err' id='s2Err'></div>
+          </div>
+
+          <div id='step3' hidden>
+            <div class='pay'>
+              <h3>Pay with GCash</h3>
+              <p>Total to pay: <b id='payTotal'>₱0</b></p>
+              <img id='qrImg' src='qr.png' alt='GCash QR code'>
+              <div id='qrFallback' hidden>
+                <p>GCash number: <b>0993 596 8202</b></p>
+                <p class='muted'>Name on account: LO****S P.</p>
+              </div>
+              <p class='muted'>Scan the QR code with GCash, then take a screenshot of the receipt.</p>
+            </div>
+            <div class='grid'>
+              <div class='full'><label for='oReceipt'>Upload GCash receipt (screenshot, required)</label><input id='oReceipt' type='file' accept='image/jpeg,image/png,image/webp'></div>
+            </div>
+            <div class='btnrow'>
+              <button class='btn' type='button' id='backTo2'>Back</button>
+              <button class='btn sun' type='submit' id='oSubmit'>Place order</button>
+            </div>
+            <div class='err' id='oErr'></div>
+          </div>
           <div class='ok' id='oOk'></div>
         </form>
         <h3 style='margin-top:28px'>My orders</h3>
@@ -240,6 +270,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   var SB_URL = 'https://ccvtabzggkosziprivvg.supabase.co';
   var SB_KEY = 'sb_publishable_j05Pg66QscRSuoYdZvdVLw_flFkoLLV';
   var STEPS = ['Received', 'Washing', 'Drying', 'Ready', 'Picked up'];
+  var PRICES = { 'Full Service': 190, 'Regular': 139, 'Set A': 164, 'Set B': 190, 'Set C': 216 };
   var ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
   var MAX_BYTES = 5 * 1024 * 1024;
   var MSG = {
@@ -248,9 +279,10 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     invalid_identifier: 'Enter a valid email address or 10 to 11 digit phone number.',
     weak_password: 'Password must be at least 6 characters.',
     name_required: 'Please enter your name.',
-    receipt_required: 'Please upload your GCash receipt before sending the order.'
+    receipt_required: 'Please upload your GCash receipt before placing the order.'
   };
   var session = null;
+  var step = 1;
   try { session = JSON.parse(sessionStorage.getItem('bb-session') || 'null'); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
@@ -311,8 +343,24 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     if (on) {
       $('who').textContent = session.name;
       $('whoId').textContent = session.identifier;
+      goStep(1);
       loadOrders();
     }
+  }
+
+  function goStep(n) {
+    step = n;
+    $('step1').hidden = n !== 1;
+    $('step2').hidden = n !== 2;
+    $('step3').hidden = n !== 3;
+    var labels = ['Choose your service', 'Pickup address', 'Pay and upload receipt'];
+    $('stepBar').textContent = 'Step ' + n + ' of 3 · ' + labels[n - 1];
+    if (n === 3) updateTotal();
+  }
+  function updateTotal() {
+    var svc = $('oService').value;
+    var loads = Math.max(parseInt($('oLoads').value, 10) || 1, 1);
+    $('payTotal').textContent = peso((PRICES[svc] || 0) * loads);
   }
 
   $('tabLogin').onclick = function () { showForm('login'); };
@@ -320,6 +368,25 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   $('forgotLink').onclick = function () { $('fMsg').textContent = ''; showForm('forgot'); };
   $('forgotBack').onclick = function () { showForm('login'); };
   $('logout').onclick = function () { clearSession(); showScreen(); };
+
+  $('qrImg').addEventListener('error', function () {
+    this.hidden = true;
+    $('qrFallback').hidden = false;
+  });
+
+  $('toStep2').onclick = function () {
+    $('s1Err').textContent = '';
+    var loads = parseInt($('oLoads').value, 10);
+    if (!loads || loads < 1) { $('s1Err').textContent = 'Enter at least 1 load.'; return; }
+    goStep(2);
+  };
+  $('backTo1').onclick = function () { goStep(1); };
+  $('toStep3').onclick = function () {
+    $('s2Err').textContent = '';
+    if (!$('oAddress').value.trim()) { $('s2Err').textContent = 'Please enter your pickup address.'; return; }
+    goStep(3);
+  };
+  $('backTo2').onclick = function () { goStep(2); };
 
   $('loginForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
@@ -363,15 +430,13 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     ev.preventDefault();
     $('oErr').textContent = '';
     $('oOk').textContent = '';
-    var address = $('oAddress').value.trim();
     var file = $('oReceipt').files[0];
-    if (!address) { $('oErr').textContent = 'Please enter your pickup address.'; return; }
-    if (!file) { $('oErr').textContent = 'Please upload your GCash receipt before sending the order.'; return; }
+    if (!file) { $('oErr').textContent = 'Please upload your GCash receipt before placing the order.'; return; }
     if (ALLOWED.indexOf(file.type) === -1) { $('oErr').textContent = 'Receipt must be a JPG, PNG, or WEBP image.'; return; }
     if (file.size > MAX_BYTES) { $('oErr').textContent = 'Receipt image is too large. Please use one under 5 MB.'; return; }
     $('oSubmit').disabled = true;
+    $('oSubmit').textContent = 'Placing order...';
     try {
-      $('oSubmit').textContent = 'Uploading receipt...';
       var url = await uploadReceipt(file);
       await rpc('place_order', {
         p_identifier: session.identifier,
@@ -379,7 +444,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         p_service: $('oService').value,
         p_loads: parseInt($('oLoads').value, 10) || 1,
         p_extra: 0,
-        p_address: address,
+        p_address: $('oAddress').value.trim(),
         p_notes: $('oNotes').value.trim(),
         p_receipt_url: url
       });
@@ -388,6 +453,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
       $('oNotes').value = '';
       $('oLoads').value = '1';
       $('oReceipt').value = '';
+      goStep(1);
       loadOrders();
     } catch (e) {
       $('oErr').textContent = (e && e.message || '').indexOf('upload_failed') !== -1
@@ -396,7 +462,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
       if ((e.message || '').indexOf('invalid_login') !== -1) { clearSession(); showScreen(); }
     } finally {
       $('oSubmit').disabled = false;
-      $('oSubmit').textContent = 'Send order';
+      $('oSubmit').textContent = 'Place order';
     }
   });
 
@@ -435,6 +501,9 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
       box.innerHTML = `<p class='empty'>${esc(friendly(e))}</p>`;
     }
   }
+
+  $('oService').addEventListener('change', updateTotal);
+  $('oLoads').addEventListener('input', updateTotal);
 
   showScreen();
 })();
