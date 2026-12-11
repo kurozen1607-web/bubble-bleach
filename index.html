@@ -10,7 +10,10 @@
 body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;background:radial-gradient(circle at 78% 4%,rgba(255,123,46,.28) 0,transparent 36%),radial-gradient(circle at 0% 100%,rgba(255,123,46,.12) 0,transparent 32%),linear-gradient(180deg,#1c1c20 0%,#111113 100%);background-attachment:fixed}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .glass{background:linear-gradient(160deg,var(--panel-hi),var(--panel));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid var(--edge);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
-.hero{padding:40px 0 16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:18px 20px 0}
+.brand{font-weight:800;letter-spacing:-.01em}
+.topbar button{background:none;border:1px solid var(--edge);border-radius:999px;padding:8px 16px;font:inherit;color:var(--text);cursor:pointer}
+.hero{padding:28px 0 16px}
 .hero-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:stretch}
 .hero-copy{padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
 .pill{align-self:flex-start;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);border:1px solid var(--edge);border-radius:999px;padding:6px 12px;margin-bottom:22px}
@@ -56,6 +59,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--text);background:rgba(
 input::placeholder,textarea::placeholder{color:rgba(242,242,244,.35)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,123,46,.2)}
 select option{color:#111}
+.hint{color:var(--soft);font-size:.82rem;margin:0 0 16px}
 .btn{width:100%;font:inherit;font-weight:700;background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px;cursor:pointer;margin-top:18px}
 .btn:hover{background:rgba(255,255,255,.14)}
 .btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#121214;border-color:transparent;box-shadow:0 10px 30px rgba(255,123,46,.3)}
@@ -81,6 +85,11 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
 </style>
 </head>
 <body>
+
+<div class='topbar'>
+  <span class='brand'>Bubble Bleach</span>
+  <button type='button' id='topAccount'>My account</button>
+</div>
 
 <header class='hero'>
   <div class='wrap hero-grid'>
@@ -139,7 +148,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   </section>
 
   <section id='account'>
-    <div class='head'><h2>Your account</h2><p class='lead'>Sign up with your phone number and a PIN to order and track your laundry.</p></div>
+    <div class='head'><h2>Customer account</h2><p class='lead'>Log in to place orders and track your laundry.</p></div>
 
     <div class='panel glass' id='authPanel'>
       <div class='tabs'>
@@ -148,8 +157,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
       </div>
       <form id='loginForm' novalidate>
         <div class='grid'>
-          <div class='full'><label for='lPhone'>Phone number</label><input id='lPhone' inputmode='tel' autocomplete='tel' placeholder='09xx xxx xxxx'></div>
-          <div class='full'><label for='lPin'>PIN</label><input id='lPin' type='password' inputmode='numeric' autocomplete='current-password' placeholder='4 to 6 digits'></div>
+          <div class='full'><label for='lId'>Email or phone number</label><input id='lId' autocomplete='username' placeholder='you@email.com or 09xx xxx xxxx'></div>
+          <div class='full'><label for='lPass'>Password</label><input id='lPass' type='password' autocomplete='current-password' placeholder='Your password'></div>
         </div>
         <button class='btn sun' type='submit'>Log in</button>
         <div class='err' id='lErr'></div>
@@ -157,8 +166,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
       <form id='signupForm' novalidate hidden>
         <div class='grid'>
           <div class='full'><label for='sName'>Full name</label><input id='sName' autocomplete='name'></div>
-          <div><label for='sPhone'>Phone number</label><input id='sPhone' inputmode='tel' autocomplete='tel'></div>
-          <div><label for='sPin'>Create a PIN</label><input id='sPin' type='password' inputmode='numeric' placeholder='4 to 6 digits'></div>
+          <div class='full'><label for='sId'>Email or phone number</label><input id='sId' autocomplete='username' placeholder='you@email.com or 09xx xxx xxxx'></div>
+          <div class='full'><label for='sPass'>Create a password</label><input id='sPass' type='password' autocomplete='new-password' placeholder='At least 6 characters'></div>
         </div>
         <button class='btn sun' type='submit'>Create account</button>
         <div class='err' id='sErr'></div>
@@ -167,7 +176,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
 
     <div class='panel glass' id='dashPanel' hidden>
       <div class='hdr'>
-        <div><b id='who'></b><div class='muted'>Phone: <span id='whoPhone'></span></div></div>
+        <div><b id='who'></b><div class='muted'>Signed in as <span id='whoId'></span></div></div>
         <button id='logout' type='button'>Log out</button>
       </div>
       <h3>Place a new order</h3>
@@ -197,17 +206,16 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   var SB_KEY = 'sb_publishable_j05Pg66QscRSuoYdZvdVLw_flFkoLLV';
   var STEPS = ['Received', 'Washing', 'Drying', 'Ready', 'Picked up'];
   var MSG = {
-    invalid_login: 'Wrong phone number or PIN.',
-    phone_taken: 'This phone number already has an account. Please log in.',
-    invalid_phone: 'Enter a valid phone number (10 to 11 digits).',
-    invalid_pin: 'PIN must be 4 to 6 digits.',
+    invalid_login: 'Wrong email/phone number or password.',
+    account_exists: 'An account with this email or phone number already exists. Please log in.',
+    invalid_identifier: 'Enter a valid email address or 10 to 11 digit phone number.',
+    weak_password: 'Password must be at least 6 characters.',
     name_required: 'Please enter your name.'
   };
   var session = null;
   try { session = JSON.parse(sessionStorage.getItem('bb-session') || 'null'); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
-  function digits(s) { return String(s || '').replace(/[^0-9]/g, ''); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -230,8 +238,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     if (!r.ok) throw new Error((d && (d.message || d.hint)) || 'error');
     return d;
   }
-  function saveSession(name, phone, pin) {
-    session = { name: name, phone: phone, pin: pin };
+  function saveSession(name, identifier, password) {
+    session = { name: name, identifier: identifier, password: password };
     try { sessionStorage.setItem('bb-session', JSON.stringify(session)); } catch (e) {}
   }
   function clearSession() {
@@ -250,23 +258,24 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     $('dashPanel').hidden = !on;
     if (on) {
       $('who').textContent = session.name;
-      $('whoPhone').textContent = session.phone;
+      $('whoId').textContent = session.identifier;
       loadOrders();
     }
   }
 
   $('tabLogin').onclick = function () { showTab(true); };
   $('tabSignup').onclick = function () { showTab(false); };
+  $('topAccount').onclick = function () { location.hash = 'account'; };
   $('logout').onclick = function () { clearSession(); showDash(); };
 
   $('loginForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
     $('lErr').textContent = '';
-    var phone = digits($('lPhone').value), pin = $('lPin').value.trim();
-    if (!phone || !pin) { $('lErr').textContent = 'Enter your phone number and PIN.'; return; }
+    var id = $('lId').value.trim(), pw = $('lPass').value;
+    if (!id || !pw) { $('lErr').textContent = 'Enter your email or phone number and password.'; return; }
     try {
-      var rows = await rpc('login_customer', { p_phone: phone, p_pin: pin });
-      saveSession(rows[0].name, phone, pin);
+      var rows = await rpc('login_customer', { p_identifier: id, p_password: pw });
+      saveSession(rows[0].name, id, pw);
       showDash();
     } catch (e) { $('lErr').textContent = friendly(e); }
   });
@@ -274,11 +283,11 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   $('signupForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
     $('sErr').textContent = '';
-    var name = $('sName').value.trim(), phone = digits($('sPhone').value), pin = $('sPin').value.trim();
+    var name = $('sName').value.trim(), id = $('sId').value.trim(), pw = $('sPass').value;
     try {
-      await rpc('register_customer', { p_name: name, p_phone: phone, p_pin: pin });
-      var rows = await rpc('login_customer', { p_phone: phone, p_pin: pin });
-      saveSession(rows[0].name, phone, pin);
+      await rpc('register_customer', { p_name: name, p_identifier: id, p_password: pw });
+      var rows = await rpc('login_customer', { p_identifier: id, p_password: pw });
+      saveSession(rows[0].name, id, pw);
       showDash();
     } catch (e) { $('sErr').textContent = friendly(e); }
   });
@@ -291,8 +300,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     if (!address) { $('oErr').textContent = 'Please enter your pickup address.'; return; }
     try {
       await rpc('place_order', {
-        p_phone: session.phone,
-        p_pin: session.pin,
+        p_identifier: session.identifier,
+        p_password: session.password,
         p_service: $('oService').value,
         p_loads: parseInt($('oLoads').value, 10) || 1,
         p_extra: 0,
@@ -314,7 +323,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     var box = $('myOrders');
     box.innerHTML = `<p class='empty'>Loading...</p>`;
     try {
-      var rows = await rpc('my_orders', { p_phone: session.phone, p_pin: session.pin });
+      var rows = await rpc('my_orders', { p_identifier: session.identifier, p_password: session.password });
       if (!rows.length) {
         box.innerHTML = `<p class='empty'>No orders yet. Place your first order above.</p>`;
         return;

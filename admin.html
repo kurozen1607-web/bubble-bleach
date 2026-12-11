@@ -5,15 +5,20 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>Bubble Bleach | Admin</title>
 <style>
-:root{--bg:#141416;--panel:rgba(255,255,255,.05);--panel-hi:rgba(255,255,255,.09);--edge:rgba(255,255,255,.09);--text:#f2f2f4;--soft:rgba(242,242,244,.6);--accent:#ff7b2e;--accent-hi:#ffa35c;--green:#7ee0a8;--red:#ff8f7a}
+:root{--navy:#0b2a3a;--accent:#ff7b2e;--accent-hi:#ffa35c;--panel:rgba(255,255,255,.05);--panel-hi:rgba(255,255,255,.09);--edge:rgba(255,255,255,.09);--text:#f2f2f4;--soft:rgba(242,242,244,.6);--green:#7ee0a8;--red:#ff8f7a}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.45;background:radial-gradient(circle at 78% 4%,rgba(255,123,46,.26) 0,transparent 36%),radial-gradient(circle at 0% 100%,rgba(255,123,46,.12) 0,transparent 32%),linear-gradient(180deg,#1c1c20 0%,#111113 100%);background-attachment:fixed}
 button,select,input{font:inherit}
 .glass{background:linear-gradient(160deg,var(--panel-hi),var(--panel));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid var(--edge);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-.lcard{padding:32px 26px;width:100%;max-width:360px}
+.lcard{padding:30px 26px;width:100%;max-width:380px}
 .lcard h1{margin:0 0 4px;font-size:1.5rem;font-weight:800}
-.lcard p{margin:0 0 18px;color:var(--soft)}
+.lcard p{margin:0 0 16px;color:var(--soft)}
+.ltabs{display:flex;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--edge);border-radius:999px;padding:4px;margin-bottom:18px}
+.ltabs button{flex:1;border:0;background:none;padding:9px;border-radius:999px;font-weight:600;color:var(--soft);cursor:pointer}
+.ltabs button.on{background:var(--text);color:#111}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--soft);margin-bottom:5px}
 .lcard input{width:100%;color:var(--text);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
 .lcard input::placeholder{color:rgba(242,242,244,.35)}
 .lcard input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,123,46,.2)}
@@ -21,8 +26,9 @@ button,select,input{font:inherit}
 .btn:hover{background:rgba(255,255,255,.14)}
 .btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#121214;border-color:transparent;box-shadow:0 10px 30px rgba(255,123,46,.3)}
 .btn.small{padding:7px 12px;font-size:.85rem}
-.btn.full{width:100%;padding:12px;margin-top:14px}
-.err{color:var(--red);min-height:1.3em;font-size:.88rem;margin-top:10px}
+.btn.full{width:100%;padding:12px;margin-top:6px}
+.err{color:var(--red);min-height:1.3em;font-size:.88rem;margin-top:8px}
+.hint{color:var(--soft);font-size:.8rem;margin:0 0 12px}
 #app{display:none}
 .rail{position:fixed;left:14px;top:14px;bottom:14px;width:56px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0;z-index:6}
 .rail .dot{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:.9rem;border:1px solid transparent}
@@ -58,13 +64,29 @@ main{max-width:960px}
 <body>
 
 <div class='login' id='login'>
-  <form class='glass lcard' id='loginForm' novalidate>
+  <div class='glass lcard'>
     <h1>Bubble Bleach Admin</h1>
-    <p>Enter the staff passcode.</p>
-    <input id='pass' type='password' inputmode='numeric' autocomplete='current-password' placeholder='Passcode'>
-    <button class='btn sun full' type='submit'>Log in</button>
-    <div class='err' id='loginErr'></div>
-  </form>
+    <p>Staff access only.</p>
+    <div class='ltabs'>
+      <button id='tabLogin' class='on' type='button'>Log in</button>
+      <button id='tabCreate' type='button'>Create staff account</button>
+    </div>
+    <form id='loginForm' novalidate>
+      <div class='field'><label for='lId'>Email or phone number</label><input id='lId' autocomplete='username'></div>
+      <div class='field'><label for='lPass'>Password</label><input id='lPass' type='password' autocomplete='current-password'></div>
+      <button class='btn sun full' type='submit'>Log in</button>
+      <div class='err' id='lErr'></div>
+    </form>
+    <form id='createForm' novalidate hidden>
+      <p class='hint'>You need the staff invite code to create an account.</p>
+      <div class='field'><label for='cInvite'>Staff invite code</label><input id='cInvite' type='password' inputmode='numeric'></div>
+      <div class='field'><label for='cName'>Full name</label><input id='cName'></div>
+      <div class='field'><label for='cId'>Email or phone number</label><input id='cId' autocomplete='username'></div>
+      <div class='field'><label for='cPass'>Password (at least 6 characters)</label><input id='cPass' type='password' autocomplete='new-password'></div>
+      <button class='btn sun full' type='submit'>Create account</button>
+      <div class='err' id='cErr'></div>
+    </form>
+  </div>
 </div>
 
 <div id='app'>
@@ -78,7 +100,7 @@ main{max-width:960px}
   <div class='wrapper'>
     <header class='glass'>
       <h1>Bubble Bleach Admin</h1>
-      <button class='btn small' id='logout' type='button'>Log out</button>
+      <div><span id='staffName' class='meta' style='margin-right:10px'></span><button class='btn small' id='logout' type='button'>Log out</button></div>
     </header>
     <main>
       <div class='stats'>
@@ -99,10 +121,10 @@ main{max-width:960px}
   var SB_KEY = 'sb_publishable_j05Pg66QscRSuoYdZvdVLw_flFkoLLV';
   var STATUSES = ['Received', 'Washing', 'Drying', 'Ready', 'Picked up'];
   var FILTERS = ['All', 'Active', 'Unpaid'].concat(STATUSES);
-  var pass = null;
+  var staff = null;
   var orders = [];
   var filter = 'All';
-  try { pass = sessionStorage.getItem('bb-admin'); } catch (e) {}
+  try { staff = JSON.parse(sessionStorage.getItem('bb-staff') || 'null'); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -126,34 +148,72 @@ main{max-width:960px}
     if (!r.ok) throw new Error((d && (d.message || d.hint)) || 'error');
     return d;
   }
+  function saveStaff(name, identifier, password) {
+    staff = { name: name, identifier: identifier, password: password };
+    try { sessionStorage.setItem('bb-staff', JSON.stringify(staff)); } catch (e) {}
+  }
+  function clearStaff() {
+    staff = null;
+    try { sessionStorage.removeItem('bb-staff'); } catch (e) {}
+  }
   function showApp(on) {
     $('login').style.display = on ? 'none' : 'flex';
     $('app').style.display = on ? 'block' : 'none';
+    if (on) $('staffName').textContent = staff ? staff.name : '';
   }
   async function fetchOrders() {
-    orders = await rpc('admin_list_orders', { p_passcode: pass });
+    orders = await rpc('admin_list_orders', { p_identifier: staff.identifier, p_password: staff.password });
     render();
   }
+  function showLoginTab(login) {
+    $('loginForm').hidden = !login;
+    $('createForm').hidden = login;
+    $('tabLogin').classList.toggle('on', login);
+    $('tabCreate').classList.toggle('on', !login);
+  }
+
+  $('tabLogin').onclick = function () { showLoginTab(true); };
+  $('tabCreate').onclick = function () { showLoginTab(false); };
 
   $('loginForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
-    $('loginErr').textContent = '';
-    var p = $('pass').value.trim();
-    if (!p) return;
-    pass = p;
+    $('lErr').textContent = '';
+    var id = $('lId').value.trim(), pw = $('lPass').value;
+    if (!id || !pw) { $('lErr').textContent = 'Enter your email or phone number and password.'; return; }
     try {
+      var rows = await rpc('login_staff', { p_identifier: id, p_password: pw });
+      saveStaff(rows[0].name, id, pw);
       await fetchOrders();
-      try { sessionStorage.setItem('bb-admin', pass); } catch (e) {}
       showApp(true);
     } catch (e) {
-      pass = null;
-      $('loginErr').textContent = 'Wrong passcode.';
+      clearStaff();
+      $('lErr').textContent = 'Wrong email/phone number or password.';
+    }
+  });
+
+  $('createForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('cErr').textContent = '';
+    var invite = $('cInvite').value.trim(), name = $('cName').value.trim(), id = $('cId').value.trim(), pw = $('cPass').value;
+    try {
+      await rpc('register_staff', { p_invite: invite, p_name: name, p_identifier: id, p_password: pw });
+      var rows = await rpc('login_staff', { p_identifier: id, p_password: pw });
+      saveStaff(rows[0].name, id, pw);
+      await fetchOrders();
+      showApp(true);
+    } catch (e) {
+      var m = (e && e.message) || '';
+      $('cErr').textContent = m.indexOf('invalid_invite') !== -1 ? 'Wrong invite code.'
+        : m.indexOf('account_exists') !== -1 ? 'This email or phone already has a staff account.'
+        : m.indexOf('weak_password') !== -1 ? 'Password must be at least 6 characters.'
+        : m.indexOf('name_required') !== -1 ? 'Please enter your name.'
+        : 'Something went wrong. Please try again.';
     }
   });
 
   $('logout').onclick = function () {
-    pass = null;
-    try { sessionStorage.removeItem('bb-admin'); } catch (e) {}
+    clearStaff();
+    orders = [];
     showApp(false);
   };
 
@@ -191,11 +251,12 @@ main{max-width:960px}
         return `<option${s === o.status ? ' selected' : ''}>${s}</option>`;
       }).join('');
       var when = new Date(o.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      var contact = [o.phone, o.email].filter(Boolean).map(esc).join(' · ');
       return `<article class='order glass'>
         <div class='ot'>
           <div>
             <div class='nm'>${esc(o.customer_name)}</div>
-            <div class='meta'>${esc(o.phone)}${o.address ? ' · ' + esc(o.address) : ''}</div>
+            <div class='meta'>${contact}${o.address ? ' · ' + esc(o.address) : ''}</div>
             <div class='meta'>${esc(o.service)} x ${o.loads}${Number(o.extra) ? ' + ' + peso(o.extra) + ' extra' : ''} · ${when}</div>
             ${o.notes ? `<div class='meta'>Note: ${esc(o.notes)}</div>` : ''}
             <span class='chip ${o.paid ? 'paid' : 'unpaid'}'>${o.paid ? 'Paid' : 'Unpaid'}</span>
@@ -229,7 +290,7 @@ main{max-width:960px}
     var o = orders.filter(function (x) { return x.id === sel.getAttribute('data-status'); })[0];
     if (!o) return;
     try {
-      await rpc('admin_update_order', { p_passcode: pass, p_id: o.id, p_status: sel.value, p_paid: o.paid });
+      await rpc('admin_update_order', { p_identifier: staff.identifier, p_password: staff.password, p_id: o.id, p_status: sel.value, p_paid: o.paid });
       await fetchOrders();
     } catch (e) { alert('Could not update. Please try again.'); await fetchOrders(); }
   });
@@ -240,15 +301,14 @@ main{max-width:960px}
     var o = orders.filter(function (x) { return x.id === b.getAttribute('data-paid'); })[0];
     if (!o) return;
     try {
-      await rpc('admin_update_order', { p_passcode: pass, p_id: o.id, p_status: o.status, p_paid: !o.paid });
+      await rpc('admin_update_order', { p_identifier: staff.identifier, p_password: staff.password, p_id: o.id, p_status: o.status, p_paid: !o.paid });
       await fetchOrders();
     } catch (e) { alert('Could not update. Please try again.'); }
   });
 
-  if (pass) {
+  if (staff) {
     fetchOrders().then(function () { showApp(true); }).catch(function () {
-      pass = null;
-      try { sessionStorage.removeItem('bb-admin'); } catch (e) {}
+      clearStaff();
       showApp(false);
     });
   }
