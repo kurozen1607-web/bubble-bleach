@@ -19,19 +19,20 @@ button,select,input{font:inherit}
 .ltabs button.on{background:var(--text);color:#111}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:.8rem;font-weight:600;color:var(--soft);margin-bottom:5px}
-.lcard input{width:100%;color:var(--text);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
-.lcard input::placeholder{color:rgba(242,242,244,.35)}
-.lcard input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,123,46,.2)}
+.lcard input,.set input{width:100%;color:var(--text);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.lcard input::placeholder,.set input::placeholder{color:rgba(242,242,244,.35)}
+.lcard input:focus,.set input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,123,46,.2)}
 .btn{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer}
 .btn:hover{background:rgba(255,255,255,.14)}
 .btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#121214;border-color:transparent;box-shadow:0 10px 30px rgba(255,123,46,.3)}
 .btn.small{padding:7px 12px;font-size:.85rem}
 .btn.full{width:100%;padding:12px;margin-top:6px}
 .err{color:var(--red);min-height:1.3em;font-size:.88rem;margin-top:8px}
+.ok{color:var(--green);min-height:1.3em;font-size:.88rem;margin-top:8px}
 .hint{color:var(--soft);font-size:.8rem;margin:0 0 12px}
 #app{display:none}
 .rail{position:fixed;left:14px;top:14px;bottom:14px;width:56px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0;z-index:6}
-.rail .dot{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:.9rem;border:1px solid transparent}
+.rail .dot{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:.9rem;border:1px solid transparent;cursor:pointer;background:none}
 .rail .dot.on{background:rgba(255,255,255,.1);color:var(--text);border-color:var(--edge)}
 .rail .logo{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-hi));margin-bottom:10px}
 .wrapper{margin-left:90px;padding:20px 22px 40px}
@@ -58,6 +59,10 @@ main{max-width:960px}
 .row select{background:rgba(255,255,255,.05);color:var(--text);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 10px;flex:1;min-width:160px}
 .row select option{color:#111}
 .empty{text-align:center;color:var(--soft);padding:36px 0}
+.set{padding:24px;max-width:520px}
+.set h2{margin:0 0 6px;font-size:1.2rem;font-weight:800}
+.set .field{margin-bottom:14px}
+.set label{display:block;font-size:.8rem;font-weight:600;color:var(--soft);margin-bottom:5px}
 @media(max-width:600px){.wrapper{margin-left:0;padding-top:84px}.rail{display:none}}
 </style>
 </head>
@@ -79,7 +84,7 @@ main{max-width:960px}
     </form>
     <form id='createForm' novalidate hidden>
       <p class='hint'>You need the staff invite code to create an account.</p>
-      <div class='field'><label for='cInvite'>Staff invite code</label><input id='cInvite' type='password' inputmode='numeric'></div>
+      <div class='field'><label for='cInvite'>Staff invite code</label><input id='cInvite' type='password'></div>
       <div class='field'><label for='cName'>Full name</label><input id='cName'></div>
       <div class='field'><label for='cId'>Email or phone number</label><input id='cId' autocomplete='username'></div>
       <div class='field'><label for='cPass'>Password (at least 6 characters)</label><input id='cPass' type='password' autocomplete='new-password'></div>
@@ -92,17 +97,16 @@ main{max-width:960px}
 <div id='app'>
   <aside class='glass rail'>
     <div class='logo'></div>
-    <div class='dot on'>▦</div>
-    <div class='dot'>✓</div>
-    <div class='dot'>≡</div>
-    <div class='dot'>⚙</div>
+    <button class='dot on' id='navOrders' type='button' title='Orders'>▦</button>
+    <button class='dot' id='navSettings' type='button' title='Settings'>⚙</button>
   </aside>
   <div class='wrapper'>
     <header class='glass'>
       <h1>Bubble Bleach Admin</h1>
       <div><span id='staffName' class='meta' style='margin-right:10px'></span><button class='btn small' id='logout' type='button'>Log out</button></div>
     </header>
-    <main>
+
+    <main id='ordersView'>
       <div class='stats'>
         <div class='stat glass'><div class='l'>Orders today</div><div class='v' id='sToday'>0</div></div>
         <div class='stat glass'><div class='l'>In progress</div><div class='v' id='sActive'>0</div></div>
@@ -111,6 +115,20 @@ main{max-width:960px}
       </div>
       <div class='tabs' id='tabs'></div>
       <div id='list'></div>
+    </main>
+
+    <main id='settingsView' hidden>
+      <div class='set glass'>
+        <h2>Staff invite code</h2>
+        <p class='hint'>New staff need this code to create their account. Share it only with people you trust.</p>
+        <form id='codeForm' novalidate>
+          <div class='field'><label for='newCode'>New invite code (4 to 20 letters or numbers)</label><input id='newCode' type='password' autocomplete='new-password'></div>
+          <div class='field'><label for='newCode2'>Confirm new invite code</label><input id='newCode2' type='password' autocomplete='new-password'></div>
+          <button class='btn sun' type='submit'>Save new invite code</button>
+          <div class='err' id='codeErr'></div>
+          <div class='ok' id='codeOk'></div>
+        </form>
+      </div>
     </main>
   </div>
 </div>
@@ -161,6 +179,12 @@ main{max-width:960px}
     $('app').style.display = on ? 'block' : 'none';
     if (on) $('staffName').textContent = staff ? staff.name : '';
   }
+  function showView(name) {
+    $('ordersView').hidden = name !== 'orders';
+    $('settingsView').hidden = name !== 'settings';
+    $('navOrders').classList.toggle('on', name === 'orders');
+    $('navSettings').classList.toggle('on', name === 'settings');
+  }
   async function fetchOrders() {
     orders = await rpc('admin_list_orders', { p_identifier: staff.identifier, p_password: staff.password });
     render();
@@ -174,6 +198,8 @@ main{max-width:960px}
 
   $('tabLogin').onclick = function () { showLoginTab(true); };
   $('tabCreate').onclick = function () { showLoginTab(false); };
+  $('navOrders').onclick = function () { showView('orders'); };
+  $('navSettings').onclick = function () { showView('settings'); };
 
   $('loginForm').addEventListener('submit', async function (ev) {
     ev.preventDefault();
@@ -184,6 +210,7 @@ main{max-width:960px}
       var rows = await rpc('login_staff', { p_identifier: id, p_password: pw });
       saveStaff(rows[0].name, id, pw);
       await fetchOrders();
+      showView('orders');
       showApp(true);
     } catch (e) {
       clearStaff();
@@ -200,6 +227,7 @@ main{max-width:960px}
       var rows = await rpc('login_staff', { p_identifier: id, p_password: pw });
       saveStaff(rows[0].name, id, pw);
       await fetchOrders();
+      showView('orders');
       showApp(true);
     } catch (e) {
       var m = (e && e.message) || '';
@@ -208,6 +236,23 @@ main{max-width:960px}
         : m.indexOf('weak_password') !== -1 ? 'Password must be at least 6 characters.'
         : m.indexOf('name_required') !== -1 ? 'Please enter your name.'
         : 'Something went wrong. Please try again.';
+    }
+  });
+
+  $('codeForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('codeErr').textContent = '';
+    $('codeOk').textContent = '';
+    var a = $('newCode').value.trim(), b = $('newCode2').value.trim();
+    if (!/^[0-9A-Za-z]{4,20}$/.test(a)) { $('codeErr').textContent = 'Use 4 to 20 letters or numbers, with no spaces.'; return; }
+    if (a !== b) { $('codeErr').textContent = 'The two codes do not match.'; return; }
+    try {
+      await rpc('change_invite_code', { p_identifier: staff.identifier, p_password: staff.password, p_new_code: a });
+      $('newCode').value = '';
+      $('newCode2').value = '';
+      $('codeOk').textContent = 'Invite code updated. Share the new code with your staff only.';
+    } catch (e) {
+      $('codeErr').textContent = 'Could not save. Please log in again and retry.';
     }
   });
 
@@ -307,7 +352,7 @@ main{max-width:960px}
   });
 
   if (staff) {
-    fetchOrders().then(function () { showApp(true); }).catch(function () {
+    fetchOrders().then(function () { showView('orders'); showApp(true); }).catch(function () {
       clearStaff();
       showApp(false);
     });
