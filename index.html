@@ -10,6 +10,11 @@
 body{margin:0;min-height:100vh;color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;background:radial-gradient(circle at 80% 0%,rgba(47,128,255,.30) 0,transparent 38%),radial-gradient(circle at 0% 100%,rgba(47,128,255,.14) 0,transparent 34%),linear-gradient(180deg,#0a1020 0%,#05070d 100%);background-attachment:fixed}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .glass{background:linear-gradient(160deg,var(--panel-hi),var(--panel));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--edge);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 40px rgba(47,128,255,.10),inset 0 1px 0 rgba(160,200,255,.08)}
+.frost-zone{position:relative;isolation:isolate;padding:14px 0 6px}
+.frost-zone::before,.frost-zone::after{content:'';position:absolute;border-radius:50%;filter:blur(55px);z-index:-1;pointer-events:none}
+.frost-zone::before{width:300px;height:300px;left:-80px;top:-60px;background:rgba(47,128,255,.60)}
+.frost-zone::after{width:280px;height:280px;right:-70px;bottom:-60px;background:rgba(255,123,46,.38)}
+.frost{background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.28);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 50px rgba(0,0,0,.35)}
 .topbar{display:flex;justify-content:space-between;align-items:center;max-width:1040px;margin:0 auto;padding:18px 20px 0}
 .brand{font-weight:800;letter-spacing:-.01em}
 .topbar button{background:none;border:1px solid var(--edge);border-radius:999px;padding:8px 16px;font:inherit;color:var(--text);cursor:pointer}
@@ -39,11 +44,11 @@ h3{font-size:1.15rem;margin:0 0 14px;font-weight:700}
 .price span{font-size:1.3rem;color:var(--accent-hi);vertical-align:top;margin-right:2px}
 .unit{color:var(--soft);font-size:.88rem;margin:4px 0 16px}
 .card ul{list-style:none;margin:auto 0 0;padding:0}
-.card li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--edge);font-size:.93rem;color:rgba(238,244,255,.88)}
+.card li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.18);font-size:.93rem;color:rgba(238,244,255,.92)}
 .card li:first-child{border-top:0}
 .tbl{margin-top:16px;overflow-x:auto;padding:6px}
 table{width:100%;border-collapse:collapse}
-th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--edge)}
+th,td{padding:14px 18px;text-align:left;border-bottom:1px solid rgba(255,255,255,.16)}
 th{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--soft);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td.n{font-weight:800;color:var(--accent-hi);font-size:1.05rem}
@@ -169,40 +174,42 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   <main class='wrap'>
     <section>
       <div class='head'><h2>Our prices</h2><p class='lead'>Price per load. Detergent and softener can be added to any set.</p></div>
-      <div class='cards'>
-        <article class='card glass'>
-          <h3>Full Service</h3>
-          <p class='d'>Washed, dried, folded, with Ariel, Downy, and plastic.</p>
-          <p class='price'><span>₱</span>190</p>
-          <p class='unit'>per load</p>
-          <ul><li>Wash</li><li>Dry</li><li>Fold</li><li>Ariel + Downy</li><li>Plastic</li></ul>
-        </article>
-        <article class='card glass'>
-          <h3>Regular</h3>
-          <p class='d'>Washed and dried. Fold it at home.</p>
-          <p class='price'><span>₱</span>139</p>
-          <p class='unit'>per load</p>
-          <ul><li>Wash</li><li>Dry</li></ul>
-        </article>
-        <article class='card glass'>
-          <h3>Set C</h3>
-          <p class='d'>Set A or B, plus extra detergent and softener.</p>
-          <p class='price'><span>₱</span>216</p>
-          <p class='unit'>per load</p>
-          <ul><li>Set A or B</li><li>2 x Ariel / Tide</li><li>2 x Surf / Downy</li></ul>
-        </article>
-      </div>
-      <div class='tbl glass'>
-        <table>
-          <thead><tr><th>Set</th><th>Includes</th><th class='n'>Price</th></tr></thead>
-          <tbody>
-            <tr><td><b>Set A</b></td><td>Wash ₱65, Dry ₱70, Fold ₱25, Plastic ₱4</td><td class='n'>₱164</td></tr>
-            <tr><td><b>Set B</b></td><td>Wash, Dry, Fold</td><td class='n'>₱190</td></tr>
-            <tr><td><b>Set C</b></td><td>Set A or B, plus 2 x Ariel/Tide and 2 x Surf/Downy</td><td class='n'>₱216</td></tr>
-            <tr><td><b>Add-on</b></td><td>Ariel / Tide, per piece</td><td class='n'>₱18</td></tr>
-            <tr><td><b>Add-on</b></td><td>Surf / Downy, per piece</td><td class='n'>₱8</td></tr>
-          </tbody>
-        </table>
+      <div class='frost-zone'>
+        <div class='cards'>
+          <article class='card frost'>
+            <h3>Full Service</h3>
+            <p class='d'>Washed, dried, folded, with Ariel, Downy, and plastic.</p>
+            <p class='price'><span>₱</span>190</p>
+            <p class='unit'>per load</p>
+            <ul><li>Wash</li><li>Dry</li><li>Fold</li><li>Ariel + Downy</li><li>Plastic</li></ul>
+          </article>
+          <article class='card frost'>
+            <h3>Regular</h3>
+            <p class='d'>Washed and dried. Fold it at home.</p>
+            <p class='price'><span>₱</span>139</p>
+            <p class='unit'>per load</p>
+            <ul><li>Wash</li><li>Dry</li></ul>
+          </article>
+          <article class='card frost'>
+            <h3>Set C</h3>
+            <p class='d'>Set A or B, plus extra detergent and softener.</p>
+            <p class='price'><span>₱</span>216</p>
+            <p class='unit'>per load</p>
+            <ul><li>Set A or B</li><li>2 x Ariel / Tide</li><li>2 x Surf / Downy</li></ul>
+          </article>
+        </div>
+        <div class='tbl frost'>
+          <table>
+            <thead><tr><th>Set</th><th>Includes</th><th class='n'>Price</th></tr></thead>
+            <tbody>
+              <tr><td><b>Set A</b></td><td>Wash ₱65, Dry ₱70, Fold ₱25, Plastic ₱4</td><td class='n'>₱164</td></tr>
+              <tr><td><b>Set B</b></td><td>Wash, Dry, Fold</td><td class='n'>₱190</td></tr>
+              <tr><td><b>Set C</b></td><td>Set A or B, plus 2 x Ariel/Tide and 2 x Surf/Downy</td><td class='n'>₱216</td></tr>
+              <tr><td><b>Add-on</b></td><td>Ariel / Tide, per piece</td><td class='n'>₱18</td></tr>
+              <tr><td><b>Add-on</b></td><td>Surf / Downy, per piece</td><td class='n'>₱8</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
