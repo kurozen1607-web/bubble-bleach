@@ -57,9 +57,12 @@ tr:last-child td{border-bottom:0}
 label{display:block;font-size:.82rem;font-weight:600;color:var(--soft);margin-bottom:6px}
 input,select,textarea{width:100%;font:inherit;color:var(--text);background:rgba(10,30,70,.35);border:1px solid rgba(80,150,255,.25);border-radius:14px;padding:12px 14px}
 input[type=file]{padding:10px;font-size:.9rem}
+input[type=radio]{width:auto;margin:0 8px 0 0}
 input::placeholder,textarea::placeholder{color:rgba(220,232,255,.35)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,128,255,.25)}
 select option{color:#05070d}
+.choice{display:flex;align-items:center;padding:12px 14px;border:1px solid rgba(80,150,255,.25);border-radius:14px;margin-bottom:8px;cursor:pointer;color:var(--text);background:rgba(10,30,70,.35)}
+.choice:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,128,255,.2)}
 .btn{font:inherit;font-weight:700;background:rgba(40,110,230,.14);color:var(--text);border:1px solid var(--edge);border-radius:14px;padding:13px 22px;cursor:pointer}
 .btn:hover{background:rgba(40,110,230,.24)}
 .btn.sun{background:linear-gradient(135deg,var(--accent),var(--accent-hi));color:#fff;border-color:transparent;box-shadow:0 10px 30px rgba(47,128,255,.4)}
@@ -214,9 +217,17 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         <form id='orderForm' novalidate>
           <div id='step1'>
             <div class='grid'>
-              <div><label for='oService'>Service</label>
+              <div class='full'><label for='oService'>Service</label>
                 <select id='oService'><option>Full Service</option><option>Regular</option><option>Set A</option><option>Set B</option><option>Set C</option></select></div>
-              <div><label for='oLoads'>Number of loads</label><input id='oLoads' type='number' min='1' step='1' value='1'></div>
+              <div class='full'><label for='oLoads'>Number of loads</label><input id='oLoads' type='number' min='1' step='1' value='1'></div>
+              <div class='full'><label>How will we get your laundry?</label>
+                <label class='choice'><input type='radio' name='intake' value='Drop-off' checked> I will bring it to the shop (free)</label>
+                <label class='choice'><input type='radio' name='intake' value='Pickup'> Pick it up from my address (+ <span id='feeIntake'>₱0</span>)</label>
+              </div>
+              <div class='full'><label>How do you want your laundry back?</label>
+                <label class='choice'><input type='radio' name='return' value='Pick-up' checked> I will pick it up at the shop (free)</label>
+                <label class='choice'><input type='radio' name='return' value='Delivery'> Deliver to my address (+ <span id='feeReturn'>₱0</span>)</label>
+              </div>
             </div>
             <div class='btnrow'><button class='btn sun' type='button' id='toStep2'>Next</button></div>
             <div class='err' id='s1Err'></div>
@@ -224,7 +235,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
 
           <div id='step2' hidden>
             <div class='grid'>
-              <div class='full'><label for='oAddress'>Pickup address</label><input id='oAddress' autocomplete='street-address' placeholder='House no., street, barangay'></div>
+              <div class='full'><label for='oAddress'>Address <span id='addrNote' class='muted'></span></label><input id='oAddress' autocomplete='street-address' placeholder='House no., street, barangay'></div>
               <div class='full'><label for='oNotes'>Notes (optional)</label><textarea id='oNotes' rows='2' placeholder='e.g. Please separate the white clothes'></textarea></div>
             </div>
             <div class='btnrow'>
@@ -237,6 +248,8 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
           <div id='step3' hidden>
             <div class='pay'>
               <h3>Pay with GCash</h3>
+              <p>Laundry: <span id='payBase'>₱0</span></p>
+              <p>Pickup and delivery fees: <span id='payFees'>₱0</span></p>
               <p>Total to pay: <b id='payTotal'>₱0</b></p>
               <img id='qrImg' src='qr.png' alt='GCash QR code'>
               <div id='qrFallback' hidden>
@@ -273,13 +286,15 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   var PRICES = { 'Full Service': 190, 'Regular': 139, 'Set A': 164, 'Set B': 190, 'Set C': 216 };
   var ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
   var MAX_BYTES = 5 * 1024 * 1024;
+  var fees = { pickup: 0, delivery: 0 };
   var MSG = {
     invalid_login: 'Wrong email/phone number or password.',
     account_exists: 'An account with this email or phone number already exists. Please log in.',
     invalid_identifier: 'Enter a valid email address or 10 to 11 digit phone number.',
     weak_password: 'Password must be at least 6 characters.',
     name_required: 'Please enter your name.',
-    receipt_required: 'Please upload your GCash receipt before placing the order.'
+    receipt_required: 'Please upload your GCash receipt before placing the order.',
+    address_required: 'Please enter your address for pickup or delivery.'
   };
   var session = null;
   try { session = JSON.parse(sessionStorage.getItem('bb-session') || 'null'); } catch (e) {}
@@ -301,7 +316,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     var r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(args)
+      body: JSON.stringify(args || {})
     });
     var t = await r.text();
     var d = t ? JSON.parse(t) : null;
@@ -335,6 +350,18 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     $('tabLogin').classList.toggle('on', which === 'login');
     $('tabSignup').classList.toggle('on', which === 'signup');
   }
+  async function loadFees() {
+    try {
+      var rows = await rpc('get_shop_settings', {});
+      if (rows && rows[0]) {
+        fees.pickup = Number(rows[0].pickup_fee) || 0;
+        fees.delivery = Number(rows[0].delivery_fee) || 0;
+      }
+    } catch (e) {}
+    $('feeIntake').textContent = peso(fees.pickup);
+    $('feeReturn').textContent = peso(fees.delivery);
+    updateTotal();
+  }
   function showScreen() {
     var on = !!session;
     $('guest').hidden = on;
@@ -344,22 +371,38 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
       $('who').textContent = session.name;
       $('whoId').textContent = session.identifier;
       goStep(1);
+      loadFees();
       loadOrders();
     }
   }
 
+  function selected(name) {
+    var el = document.querySelector("input[name='" + name + "']:checked");
+    return el ? el.value : '';
+  }
+  function needsAddress() {
+    return selected('intake') === 'Pickup' || selected('return') === 'Delivery';
+  }
+  function feeTotal() {
+    return (selected('intake') === 'Pickup' ? fees.pickup : 0) + (selected('return') === 'Delivery' ? fees.delivery : 0);
+  }
   function goStep(n) {
     $('step1').hidden = n !== 1;
     $('step2').hidden = n !== 2;
     $('step3').hidden = n !== 3;
-    var labels = ['Choose your service', 'Pickup address', 'Pay and upload receipt'];
+    var labels = ['Choose your service', 'Address and notes', 'Pay and upload receipt'];
     $('stepBar').textContent = 'Step ' + n + ' of 3 · ' + labels[n - 1];
+    $('addrNote').textContent = needsAddress() ? '(required)' : '(optional)';
     if (n === 3) updateTotal();
   }
   function updateTotal() {
     var svc = $('oService').value;
     var loads = Math.max(parseInt($('oLoads').value, 10) || 1, 1);
-    $('payTotal').textContent = peso((PRICES[svc] || 0) * loads);
+    var base = (PRICES[svc] || 0) * loads;
+    var fee = feeTotal();
+    $('payBase').textContent = peso(base);
+    $('payFees').textContent = peso(fee);
+    $('payTotal').textContent = peso(base + fee);
   }
 
   $('tabLogin').onclick = function () { showForm('login'); };
@@ -382,7 +425,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
   $('backTo1').onclick = function () { goStep(1); };
   $('toStep3').onclick = function () {
     $('s2Err').textContent = '';
-    if (!$('oAddress').value.trim()) { $('s2Err').textContent = 'Please enter your pickup address.'; return; }
+    if (needsAddress() && !$('oAddress').value.trim()) { $('s2Err').textContent = 'Please enter your address for pickup or delivery.'; return; }
     goStep(3);
   };
   $('backTo2').onclick = function () { goStep(2); };
@@ -445,7 +488,9 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
         p_extra: 0,
         p_address: $('oAddress').value.trim(),
         p_notes: $('oNotes').value.trim(),
-        p_receipt_url: url
+        p_receipt_url: url,
+        p_intake: selected('intake'),
+        p_return: selected('return')
       });
       $('oOk').textContent = 'Order sent with your receipt. Staff will review and confirm your payment.';
       $('oAddress').value = '';
@@ -471,6 +516,11 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
     if (o.receipt_url) return `<span class='chip waiting'>Waiting for approval</span>`;
     return `<span class='chip unpaid'>Unpaid</span>`;
   }
+  function modeText(o) {
+    var a = o.intake_mode === 'Pickup' ? 'Pickup from your address' : 'You brought it to the shop';
+    var b = o.return_mode === 'Delivery' ? 'Delivery to your address' : 'Pick up at the shop';
+    return a + ' · ' + b;
+  }
 
   async function loadOrders() {
     var box = $('myOrders');
@@ -491,7 +541,7 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
           <div class='ot'>
             <div>
               <b>${esc(o.service)} x ${o.loads}</b>
-              <div class='muted'>${date}${o.pickup_address ? ' · ' + esc(o.pickup_address) : ''}</div>
+              <div class='muted'>${date} · ${esc(modeText(o))}</div>
               ${orderChip(o)}
             </div>
             <div class='amt'>${peso(o.total)}</div>
@@ -507,6 +557,9 @@ footer{text-align:center;color:var(--soft);font-size:.85rem;padding:48px 20px}
 
   $('oService').addEventListener('change', updateTotal);
   $('oLoads').addEventListener('input', updateTotal);
+  document.querySelectorAll("input[name='intake'], input[name='return']").forEach(function (el) {
+    el.addEventListener('change', function () { updateTotal(); });
+  });
 
   showScreen();
 })();

@@ -46,7 +46,7 @@ main{max-width:960px}
 .stat{padding:18px}
 .stat .l{font-size:.78rem;color:var(--soft);font-weight:600}
 .stat .v{font-size:1.5rem;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.stat .v.warn{color:var(--red)}
+.stat .v.warn{color:var(--amber)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .tab{background:rgba(10,30,70,.35);border:1px solid var(--edge);color:var(--soft);border-radius:999px;padding:6px 14px;font-size:.84rem;font-weight:600;cursor:pointer}
 .tab.on{background:var(--text);color:#05070d;border-color:transparent}
@@ -57,15 +57,16 @@ main{max-width:960px}
 .meta a{color:var(--accent-hi);font-weight:600}
 .total{font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:6px;margin-right:4px}
-.chip.ok2,.chip.paid,.chip.Approved{background:rgba(126,224,168,.14);color:var(--green);border:1px solid rgba(126,224,168,.35)}
+.chip.Approved,.chip.paid{background:rgba(126,224,168,.14);color:var(--green);border:1px solid rgba(126,224,168,.35)}
 .chip.pending{background:rgba(255,210,122,.12);color:var(--amber);border:1px solid rgba(255,210,122,.35)}
 .chip.unpaid,.chip.Rejected{background:rgba(255,143,154,.12);color:var(--red);border:1px solid rgba(255,143,154,.35)}
+.chip.mode{background:rgba(80,150,255,.12);color:var(--accent-hi);border:1px solid rgba(80,150,255,.3)}
 .row{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .row select{background:rgba(10,30,70,.35);color:var(--text);border:1px solid rgba(80,150,255,.25);border-radius:12px;padding:7px 10px;flex:1;min-width:160px}
 .row select option{color:#05070d}
 .row select:disabled{opacity:.5}
 .empty{text-align:center;color:var(--soft);padding:36px 0}
-.set{padding:24px;max-width:520px}
+.set{padding:24px;max-width:520px;margin-bottom:16px}
 .set h2{margin:0 0 6px;font-size:1.2rem;font-weight:800}
 .set .field{margin-bottom:14px}
 .set label{display:block;font-size:.8rem;font-weight:600;color:var(--soft);margin-bottom:5px}
@@ -137,6 +138,17 @@ main{max-width:960px}
 
     <main id='settingsView' hidden>
       <div class='set glass'>
+        <h2>Pickup and delivery fees</h2>
+        <p class='hint'>These fees are added to the total when the customer chooses pickup or delivery. Set 0 for free.</p>
+        <form id='feeForm' novalidate>
+          <div class='field'><label for='fPickup'>Pickup fee (we pick up from customer's address)</label><input id='fPickup' type='number' min='0' step='1'></div>
+          <div class='field'><label for='fDelivery'>Delivery fee (we deliver to customer's address)</label><input id='fDelivery' type='number' min='0' step='1'></div>
+          <button class='btn sun' type='submit'>Save fees</button>
+          <div class='err' id='feeErr'></div>
+          <div class='ok' id='feeOk'></div>
+        </form>
+      </div>
+      <div class='set glass'>
         <h2>Staff invite code</h2>
         <p class='hint'>New staff need this code to create their account. Share it only with people you trust.</p>
         <form id='codeForm' novalidate>
@@ -179,7 +191,7 @@ main{max-width:960px}
     var r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify(args)
+      body: JSON.stringify(args || {})
     });
     var t = await r.text();
     var d = t ? JSON.parse(t) : null;
@@ -207,11 +219,21 @@ main{max-width:960px}
     $('navResets').classList.toggle('active', name === 'resets');
     $('navSettings').classList.toggle('active', name === 'settings');
     if (name === 'resets') loadResets();
+    if (name === 'settings') loadFees();
   }
   async function fetchOrders() {
     orders = await rpc('admin_list_orders', { p_identifier: staff.identifier, p_password: staff.password });
     render();
     loadResetCount();
+  }
+  async function loadFees() {
+    try {
+      var rows = await rpc('get_shop_settings', {});
+      if (rows && rows[0]) {
+        $('fPickup').value = rows[0].pickup_fee;
+        $('fDelivery').value = rows[0].delivery_fee;
+      }
+    } catch (e) {}
   }
   async function loadResetCount() {
     try {
@@ -293,6 +315,20 @@ main{max-width:960px}
     }
   });
 
+  $('feeForm').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    $('feeErr').textContent = '';
+    $('feeOk').textContent = '';
+    var p = parseFloat($('fPickup').value), d = parseFloat($('fDelivery').value);
+    if (isNaN(p) || isNaN(d) || p < 0 || d < 0) { $('feeErr').textContent = 'Enter 0 or a higher amount for both fees.'; return; }
+    try {
+      await rpc('admin_update_settings', { p_identifier: staff.identifier, p_password: staff.password, p_pickup: p, p_delivery: d });
+      $('feeOk').textContent = 'Fees saved. New orders will use these amounts.';
+    } catch (e) {
+      $('feeErr').textContent = 'Could not save. Please log in again and retry.';
+    }
+  });
+
   $('resetList').addEventListener('click', async function (ev) {
     var sp = ev.target.closest('button[data-setpw]');
     var dm = ev.target.closest('button[data-dismiss]');
@@ -366,6 +402,12 @@ main{max-width:960px}
     });
   }
 
+  function modeChips(o) {
+    var a = o.intake_mode === 'Pickup' ? 'PICKUP from customer' : 'Customer brings laundry';
+    var b = o.return_mode === 'Delivery' ? 'DELIVER to customer' : 'Customer picks up';
+    return `<span class='chip mode'>${a}</span><span class='chip mode'>${b}</span>`;
+  }
+
   function renderList() {
     var list = visible();
     if (!list.length) { $('list').innerHTML = `<p class='empty'>No orders here.</p>`; return; }
@@ -378,6 +420,7 @@ main{max-width:960px}
       var when = new Date(o.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       var contact = [o.phone, o.email].filter(Boolean).map(esc).join(' · ');
       var receipt = o.receipt_url ? `<div class='meta'><a href='${esc(o.receipt_url)}' target='_blank' rel='noopener'>View GCash receipt</a></div>` : `<div class='meta'>No receipt uploaded</div>`;
+      var feeLine = Number(o.delivery_fee) ? `<div class='meta'>Includes fee: ${peso(o.delivery_fee)}</div>` : '';
       var approvalChip = approved ? `<span class='chip Approved'>Approved</span>`
         : rejected ? `<span class='chip Rejected'>Rejected</span>`
         : `<span class='chip pending'>Pending approval</span>`;
@@ -393,10 +436,13 @@ main{max-width:960px}
         <div class='ot'>
           <div>
             <div class='nm'>${esc(o.customer_name)}</div>
-            <div class='meta'>${contact}${o.address ? ' · ' + esc(o.address) : ''}</div>
+            <div class='meta'>${contact}</div>
+            ${o.address ? `<div class='meta'>Address: ${esc(o.address)}</div>` : ''}
             <div class='meta'>${esc(o.service)} x ${o.loads}${Number(o.extra) ? ' + ' + peso(o.extra) + ' extra' : ''} · ${when}</div>
+            ${feeLine}
             ${receipt}
             ${o.notes ? `<div class='meta'>Note: ${esc(o.notes)}</div>` : ''}
+            ${modeChips(o)}
             ${approvalChip}
             ${approved ? `<span class='chip ${o.paid ? 'paid' : 'unpaid'}'>${o.paid ? 'Paid' : 'Unpaid'}</span>` : ''}
           </div>
